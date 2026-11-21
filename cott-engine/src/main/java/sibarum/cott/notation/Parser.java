@@ -53,7 +53,7 @@ public final class Parser {
 
     // ---- tokens ----
 
-    enum Kind { NUMBER, DECIMAL, WORD, NAME, OMEGA, NAMED, PLUS, MINUS, TIMES, DIVIDE, CARET, LPAREN, RPAREN, COMMA, EQUALS, END }
+    enum Kind { NUMBER, DECIMAL, WORD, NAME, OMEGA, NAMED, PLUS, MINUS, TIMES, DIVIDE, CARET, LPAREN, RPAREN, COMMA, EQUALS, EQUATION, END }
 
     record Token(Kind kind, String text, int pos) {}
 
@@ -106,6 +106,11 @@ public final class Parser {
                     case '=' -> Kind.EQUALS;
                     default -> throw new SyntaxException("unexpected character '" + c + "'", i);
                 };
+                if (k == Kind.EQUALS && i + 1 < s.length() && s.charAt(i + 1) == '=') {
+                    out.add(new Token(Kind.EQUATION, "==", i));
+                    i += 2;
+                    continue;
+                }
                 out.add(new Token(k, String.valueOf(c), i++));
             }
         }
@@ -134,9 +139,11 @@ public final class Parser {
 
     // ---- entry points ----
 
-    /** One line: {@code name = expr}, {@code name(params) = expr}, or an expression. */
+    /** One line: {@code name = expr}, {@code name(params) = expr}, {@code expr == expr}, or an expression. */
     public Statement statement(String text) {
         List<Token> raw = tokenize(text);
+        Statement equation = equation(raw);
+        if (equation != null) return equation;
         int eq = -1;
         for (int i = 0; i < raw.size(); i++) if (raw.get(i).kind() == Kind.EQUALS) { eq = i; break; }
         if (eq < 0) return new Statement.Expression(expression(raw, known(Set.of(), Set.of())));
@@ -170,6 +177,32 @@ public final class Parser {
         bodyFunctions.removeAll(params); // a parameter shadows a function of the same name
         Parser body = new Parser(bodyFunctions, with(variables, params));
         return new Statement.Define(name, params, body.expression(rhs, body.known(Set.of(), Set.of())));
+    }
+
+    /**
+     * {@code left == right}, or null when the line has no {@code ==}. One {@code ==} only, and no {@code =} beside it:
+     * an equation defines nothing.
+     */
+    private Statement equation(List<Token> raw) {
+        int at = -1;
+        for (int i = 0; i < raw.size(); i++) {
+            Token t = raw.get(i);
+            if (t.kind() == Kind.EQUATION) {
+                if (at >= 0) throw new SyntaxException("an equation has one '=='", t.pos());
+                at = i;
+            }
+        }
+        if (at < 0) return null;
+        for (Token t : raw) {
+            if (t.kind() == Kind.EQUALS) throw new SyntaxException("an equation defines nothing: '=' beside '=='", t.pos());
+        }
+        if (at == 0) throw new SyntaxException("an equation needs a left side", raw.get(at).pos());
+        List<Token> lhs = new ArrayList<>(raw.subList(0, at));
+        lhs.add(new Token(Kind.END, "", raw.get(at).pos()));
+        List<Token> rhs = new ArrayList<>(raw.subList(at + 1, raw.size()));
+        if (rhs.getFirst().kind() == Kind.END) throw new SyntaxException("an equation needs a right side", rhs.getFirst().pos());
+        return new Statement.Equation(expression(lhs, known(Set.of(), Set.of())),
+                expression(rhs, known(Set.of(), Set.of())));
     }
 
     /** An expression, with nothing defined by it. */

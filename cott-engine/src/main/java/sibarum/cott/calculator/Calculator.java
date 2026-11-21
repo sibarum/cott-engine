@@ -96,10 +96,10 @@ public final class Calculator {
         Set<String> callable = new HashSet<>(functions.keySet());
         callable.addAll(Trig.NAMES);
         Statement s = new Parser(callable, variables.keySet()).statement(line);
-        if (!(s instanceof Statement.Expression)) {
-            String name = s instanceof Statement.Assign a ? a.name() : ((Statement.Define) s).name();
-            if (Trig.isBuiltIn(name)) throw new CalculatorException("'" + name + "' is built in, and cannot be redefined");
-        }
+        String defined = s instanceof Statement.Assign a ? a.name()
+                : s instanceof Statement.Define d ? d.name() : null;
+        if (defined != null && Trig.isBuiltIn(defined))
+            throw new CalculatorException("'" + defined + "' is built in, and cannot be redefined");
         return switch (s) {
             case Statement.Assign a when a.name().equals("e") -> {
                 String written = Printer.print(a.value());
@@ -119,6 +119,9 @@ public final class Calculator {
                         d.name() + "(" + String.join(", ", d.params()) + ") = " + Printer.print(d.body()));
             }
             case Statement.Expression e -> answer(e.expr());
+            case Statement.Equation q -> throw new CalculatorException(
+                    "an equation is solved or plotted, not evaluated: " + Printer.print(q.left()) + " == "
+                            + Printer.print(q.right()));
         };
     }
 
