@@ -15,6 +15,7 @@ import sibarum.cott.notation.Expr;
 import sibarum.cott.notation.Parser;
 import sibarum.cott.notation.Printer;
 import sibarum.cott.notation.Statement;
+import sibarum.cott.notation.Substitution;
 import sibarum.cott.projection.Projection;
 import sibarum.cott.projection.Projections;
 import sibarum.cott.projection.Rational;
@@ -26,7 +27,6 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -127,7 +127,7 @@ public final class Calculator {
 
     private Result answer(Expr expr) {
         Expr substituted = substitute(expr, List.of());
-        if (!free(substituted).isEmpty()) return new Result.Unevaluated(substituted, Printer.print(substituted));
+        if (!Substitution.free(substituted).isEmpty()) return new Result.Unevaluated(substituted, Printer.print(substituted));
         Map<String, String> certificates = new LinkedHashMap<>();
         Evaluator.Result r = Evaluator.evaluate(substituted, numberType(), sizeLimit(), form(), cancellation(),
                 (call, args) -> builtIn(call, args, certificates));
@@ -289,7 +289,7 @@ public final class Calculator {
                 Map<String, Expr> actual = new HashMap<>();
                 for (int i = 0; i < f.params().size(); i++)
                     actual.put(f.params().get(i), substitute(c.args().get(i), expanding));
-                yield substitute(bind(f.body(), actual), expand(expanding, c.name()));
+                yield substitute(Substitution.bind(f.body(), actual), expand(expanding, c.name()));
             }
             case Expr.Neg n -> new Expr.Neg(substitute(n.operand(), expanding));
             case Expr.Add a -> new Expr.Add(substitute(a.left(), expanding), substitute(a.right(), expanding));
@@ -313,25 +313,6 @@ public final class Calculator {
         return out;
     }
 
-    /** A function's body with its parameters replaced by the arguments, and nothing else touched. */
-    private static Expr bind(Expr e, Map<String, Expr> actual) {
-        return switch (e) {
-            case Expr.Num n -> n;
-            case Expr.Decimal d -> d;
-            case Expr.Omega o -> o;
-            case Expr.Named n -> n;
-            case Expr.Construct c -> new Expr.Construct(c.algebra(), bind(c.p(), actual), bind(c.q(), actual));
-            case Expr.Var v -> actual.getOrDefault(v.name(), v);
-            case Expr.Call c -> new Expr.Call(c.name(), c.args().stream().map(a -> bind(a, actual)).toList());
-            case Expr.Neg n -> new Expr.Neg(bind(n.operand(), actual));
-            case Expr.Add a -> new Expr.Add(bind(a.left(), actual), bind(a.right(), actual));
-            case Expr.Sub s -> new Expr.Sub(bind(s.left(), actual), bind(s.right(), actual));
-            case Expr.Mul m -> new Expr.Mul(bind(m.left(), actual), bind(m.right(), actual), m.implicit());
-            case Expr.Div d -> new Expr.Div(bind(d.left(), actual), bind(d.right(), actual));
-            case Expr.Pow p -> new Expr.Pow(bind(p.base(), actual), bind(p.exponent(), actual));
-        };
-    }
-
     /** Whether a pair is written by its constructor anywhere in a line, as in {@code Q(2, 3)}. */
     private static boolean constructed(Expr e) {
         return switch (e) {
@@ -349,29 +330,5 @@ public final class Calculator {
             case Expr.Div d -> constructed(d.left()) || constructed(d.right());
             case Expr.Pow p -> constructed(p.base()) || constructed(p.exponent());
         };
-    }
-
-    private static Set<String> free(Expr e) {
-        Set<String> out = new LinkedHashSet<>();
-        collectFree(e, out);
-        return out;
-    }
-
-    private static void collectFree(Expr e, Set<String> out) {
-        switch (e) {
-            case Expr.Num n -> {}
-            case Expr.Decimal d -> {}
-            case Expr.Omega o -> {}
-            case Expr.Named n -> {}
-            case Expr.Construct c -> { collectFree(c.p(), out); collectFree(c.q(), out); }
-            case Expr.Var v -> out.add(v.name());
-            case Expr.Call c -> c.args().forEach(a -> collectFree(a, out));
-            case Expr.Neg n -> collectFree(n.operand(), out);
-            case Expr.Add a -> { collectFree(a.left(), out); collectFree(a.right(), out); }
-            case Expr.Sub s -> { collectFree(s.left(), out); collectFree(s.right(), out); }
-            case Expr.Mul m -> { collectFree(m.left(), out); collectFree(m.right(), out); }
-            case Expr.Div d -> { collectFree(d.left(), out); collectFree(d.right(), out); }
-            case Expr.Pow p -> { collectFree(p.base(), out); collectFree(p.exponent(), out); }
-        }
     }
 }
