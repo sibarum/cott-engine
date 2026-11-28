@@ -186,11 +186,23 @@ operation means one class, one registration and one table of tests. Each operati
 **Tests are tables.** Each operation gets a table with columns for input, value, forms, projections and approximations,
 plus the theorem it cites if citations stay. You read the table and agree with it before the operation is merged.
 
+The tables are Markdown files in `cott-engine/src/test/resources/tables`, run by `TablesTest`, whose comment gives the
+format. A `## heading` names the modes, and each row is one line typed at a new session.
+
+**As built in stage 0.** The API above is the target, and it is reached one stage at a time. Stage 0 differs from it in
+these ways, each closed by the stage named:
+
+- `Analysis.value` is a plain `Value<?>`. It becomes optional with free variables (stage 6).
+- `Analysis` has no `graph` (stages 6–7) and no `citations` (when question 1 is decided).
+- `Session.sample` comes with the graph (stage 6).
+- `Value` has only `Num`. `Pair` and `Algebra` come with division (stage 3).
+- No operation is registered yet, so every operator is refused as not built.
+
 ### Stages
 
 | stage | adds | done when |
 |---|---|---|
-| 0 | skeleton: `Session`, `Answer`, `Analysis` of a bare integer, REPL, table-test harness | `7` answers with one form and one approximation |
+| 0 ✓ | skeleton: `Session`, `Answer`, `Analysis` of a bare integer, REPL, table-test harness | `7` answers with one form and one approximation |
 | 1 | `+`, `−`, unary `−` over Integer | its table passes |
 | 2 | `×`, juxtaposition | the same |
 | 3 | `/`, including by `0`: unreduced pairs, lowest terms, projections, `ω` | the same; **the front ends move here** |

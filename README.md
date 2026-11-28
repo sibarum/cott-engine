@@ -18,11 +18,25 @@ What is here now:
   `x^2 + y^2 == 1`.
 - `sibarum.cott.number`: the number types the values are built on, Integer, Decimal and IEEE 64-bit, each within a
   size limit.
-- `sibarum.cott.session`: the modes a session offers a front end.
-- `sibarum.cott.analysis`: `Rung`, how much of a value an answer keeps.
+- `sibarum.cott.session`: `Session`, the front door: one line in, one `Answer` out, never an exception.
+- `sibarum.cott.analysis`: `Analysis`, everything said about an expression, and `Rung`, how much of the value an
+  answer keeps.
+- `sibarum.cott.eval`: the evaluator and the table of operations, which is empty so far.
+- `sibarum.cott.repl`: the prompt.
 
-The engine evaluates nothing yet: stage 0 of the plan adds the session, the answer and the prompt.
-`mvn -o test` builds it and runs the tests.
+So far the engine answers a number as written, and refuses everything else with a reason. Each stage's tests are
+Markdown tables in `cott-engine/src/test/resources/tables`, meant to be read.
+
+```
+> 7
+= 7
+    decimal   7
+    rung      exact
+> 1 + 2
+! + is not in the engine yet
+```
+
+`mvn -q compile exec:exec` from the repository's root runs the prompt, and `mvn test` runs the tests.
 
 ## History
 

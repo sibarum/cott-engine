@@ -23,8 +23,14 @@ public final class DecimalLevel implements Level<BigDecimal> {
     }
 
     /** Whether any value this level gave was rounded to the limit. */
+    @Override
     public boolean rounded() {
         return rounded;
+    }
+
+    @Override
+    public double approximate(BigDecimal a) {
+        return a.doubleValue();
     }
 
     @Override

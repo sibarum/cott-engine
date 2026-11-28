@@ -83,6 +83,11 @@ public final class IntegerLevel implements Level<BigInteger> {
         return a.toString();
     }
 
+    @Override
+    public double approximate(BigInteger a) {
+        return a.doubleValue();
+    }
+
     private BigInteger checked(BigInteger n) {
         if (n.bitLength() > maxBits) tooLarge("an integer");
         return n;

@@ -76,6 +76,17 @@ public final class IeeeLevel implements Level<Double> {
         return display(a);
     }
 
+    @Override
+    public double approximate(Double a) {
+        return a;
+    }
+
+    /** A double is taken as rounded, whether or not this one happened to be. */
+    @Override
+    public boolean rounded() {
+        return true;
+    }
+
     /**
      * A double the way a calculator writes it: the fewest digits that read back as the same double, in
      * positional notation from {@code 10^-6} up to {@code 10^21} and as {@code 1.5·10^-7} outside that, which reads back.

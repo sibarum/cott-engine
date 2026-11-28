@@ -48,4 +48,15 @@ public interface Level<V> {
 
     /** The value as the calculator writes it. */
     String write(V a);
+
+    /** The nearest double, for drawing and for comparing at a glance. */
+    double approximate(V a);
+
+    /**
+     * Whether a value this level gave may not be the one written or computed: a Decimal past its limit, and every
+     * double. An Integer is never rounded; past its limit it is refused.
+     */
+    default boolean rounded() {
+        return false;
+    }
 }
