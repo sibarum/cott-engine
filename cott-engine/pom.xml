@@ -43,7 +43,7 @@
                 <configuration>
                     <archive>
                         <manifest>
-                            <mainClass>sibarum.cott.calculator.Repl</mainClass>
+                            <mainClass>sibarum.cott.repl.Repl</mainClass>
                         </manifest>
                         <manifestEntries>
                             <Enable-Native-Access>ALL-UNNAMED</Enable-Native-Access>
@@ -74,7 +74,7 @@
                         <argument>-cp</argument>
                         <!-- the runtime class path, so the console's OS module is on it -->
                         <classpath/>
-                        <argument>sibarum.cott.calculator.Repl</argument>
+                        <argument>sibarum.cott.repl.Repl</argument>
                     </arguments>
                 </configuration>
             </plugin>

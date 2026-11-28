@@ -1,8 +1,6 @@
 package sibarum.cott.notation;
 
 import org.junit.jupiter.api.Test;
-import sibarum.cott.calculator.Calculator;
-import sibarum.cott.calculator.CalculatorException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -37,11 +35,5 @@ class EquationTest {
         for (String bad : new String[]{"== 1", "x ==", "x == 1 == 2", "y = x == 1", "x === 1"}) {
             assertThrows(SyntaxException.class, () -> P.statement(bad), bad);
         }
-    }
-
-    @Test
-    void theCalculatorSaysAnEquationIsNotEvaluated() {
-        CalculatorException e = assertThrows(CalculatorException.class, () -> new Calculator().enter("x == 2"));
-        assertTrue(e.getMessage().contains("not evaluated"), e.getMessage());
     }
 }

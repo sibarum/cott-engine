@@ -21,9 +21,7 @@ import java.util.Set;
  *   <li>A name followed by {@code (} is a call only when it names a function; otherwise it is
  *       multiplication, as in {@code ω(2x)} or {@code x(x+1)}.</li>
  *   <li>{@code ω} is always the constant, never part of a name.</li>
- *   <li>{@code C}, {@code D}, {@code S}, {@code Q}, {@code P}, {@code Z}, {@code E} and {@code B} are constructors, always followed by
- *       {@code (p, q)}: {@code Q(1, 2)}, {@code C(Q(0, 1), Q(1, 2))}. They cannot be defined.</li>
- *   <li>{@code _0}, {@code _1}, {@code i} and {@code e} are named values, as {@code ω} is. In a run of letters each
+ *   <li>{@code i} and {@code e} are named values, as {@code ω} is. In a run of letters each
  *       is a name of its own, as any letter is: {@code 3i}, {@code xi}. {@code i} cannot be defined, and {@code e}
  *       only by {@code e = b}, which sets the base.</li>
  *   <li>A decimal literal is digits, a point and digits: {@code 0.5}, not {@code .5} or {@code 5.}. The
@@ -31,12 +29,6 @@ import java.util.Set;
  * </ul>
  */
 public final class Parser {
-
-    /** The traction algebras, by the letter that constructs a pair of each. */
-    public static final Set<String> CONSTRUCTORS = Set.of("C", "D", "S", "Q", "P", "Z", "E", "B", "L");
-
-    /** The named values written with an underscore. */
-    public static final Set<String> NAMED = Set.of("_0", "_1");
 
     private final Set<String> functions;
     private final Set<String> variables;
@@ -53,7 +45,7 @@ public final class Parser {
 
     // ---- tokens ----
 
-    enum Kind { NUMBER, DECIMAL, WORD, NAME, OMEGA, NAMED, PLUS, MINUS, TIMES, DIVIDE, CARET, LPAREN, RPAREN, COMMA, EQUALS, EQUATION, END }
+    enum Kind { NUMBER, DECIMAL, WORD, NAME, OMEGA, PLUS, MINUS, TIMES, DIVIDE, CARET, LPAREN, RPAREN, COMMA, EQUALS, EQUATION, END }
 
     record Token(Kind kind, String text, int pos) {}
 
@@ -84,12 +76,6 @@ public final class Parser {
                 out.add(new Token(Kind.NUMBER, digits.toString(), start));
             } else if (c == 'ω') {
                 out.add(new Token(Kind.OMEGA, "ω", i++));
-            } else if (c == '_') {
-                i++;
-                while (i < s.length() && Character.isDigit(s.charAt(i))) i++;
-                String name = s.substring(start, i);
-                if (!NAMED.contains(name)) throw new SyntaxException("no named value '" + name + "'", start);
-                out.add(new Token(Kind.NAMED, name, start));
             } else if (Character.isLetter(c)) {
                 while (i < s.length() && Character.isLetter(s.charAt(i)) && s.charAt(i) != 'ω') i++;
                 out.add(new Token(Kind.WORD, s.substring(start, i), start));
@@ -227,8 +213,6 @@ public final class Parser {
             throw new SyntaxException("'e' is the base, set by e = b, and cannot be a function or a parameter", pos);
         if (name.equals("i"))
             throw new SyntaxException("'i' is a named value, and cannot be defined", pos);
-        if (CONSTRUCTORS.contains(name))
-            throw new SyntaxException("'" + name + "' is the constructor of a traction algebra, and cannot be defined", pos);
     }
 
     private static void expectAt(List<Token> ts, int i, Kind k) {
@@ -317,7 +301,7 @@ public final class Parser {
 
         private boolean startsPrimary() {
             return switch (peek().kind()) {
-                case NUMBER, DECIMAL, NAME, OMEGA, NAMED, LPAREN -> true;
+                case NUMBER, DECIMAL, NAME, OMEGA, LPAREN -> true;
                 default -> false;
             };
         }
@@ -328,17 +312,8 @@ public final class Parser {
                 case NUMBER -> new Expr.Num(new BigInteger(t.text()));
                 case DECIMAL -> new Expr.Decimal(new BigDecimal(t.text()));
                 case OMEGA -> new Expr.Omega();
-                case NAMED -> new Expr.Named(t.text());
                 case NAME -> {
                     if (t.text().equals("i") || t.text().equals("e")) yield new Expr.Named(t.text());
-                    if (CONSTRUCTORS.contains(t.text())) {
-                        expect(Kind.LPAREN, "'(': " + t.text() + " is a constructor, written " + t.text() + "(p, q)");
-                        Expr p = additive();
-                        expect(Kind.COMMA, "',': a pair has two coordinates");
-                        Expr q = additive();
-                        expect(Kind.RPAREN, "')': a pair has two coordinates");
-                        yield new Expr.Construct(t.text(), p, q);
-                    }
                     if (!functions.contains(t.text())) yield new Expr.Var(t.text());
                     if (peek().kind() != Kind.LPAREN)
                         throw new SyntaxException("function '" + t.text() + "' needs its arguments", peek().pos());
