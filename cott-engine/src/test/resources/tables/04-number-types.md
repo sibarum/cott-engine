@@ -81,6 +81,5 @@ Nothing that stages 1–3 build is refused over any number type now. What is lef
 
 | input | answer |
 |---|---|
-| 2^3 | refused: ^ is not in the engine yet |
 | i | refused: i is not in the engine yet |
 | x + 1 | refused: 'x' is a variable |

@@ -49,9 +49,9 @@ class ReplTest {
 
     @Test
     void aRefusalSaysWhyAndWhere() throws IOException {
-        String out = session("1 +\n2^3\n");
+        String out = session("1 +\ni\n");
         assertTrue(out.contains("     ^\n! expression ends too soon"), out);
-        assertTrue(out.contains("! ^ is not in the engine yet"), out);
+        assertTrue(out.contains("! i is not in the engine yet"), out);
     }
 
     @Test

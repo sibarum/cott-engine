@@ -64,12 +64,12 @@ public final class IeeeLevel implements Level<Double> {
 
     @Override
     public Optional<Double> pow(Double base, Double exponent) {
-        return Optional.of(StrictMath.pow(base, exponent));
+        return Optional.of(finite(StrictMath.pow(base, exponent)));
     }
 
     @Override
     public Optional<Double> power(Double base, BigInteger n) {
-        return Optional.of(StrictMath.pow(base, n.doubleValue()));
+        return Optional.of(finite(StrictMath.pow(base, n.doubleValue())));
     }
 
     @Override

@@ -15,7 +15,7 @@ public final class Operations {
     private Operations() {}
 
     /** Every operation built so far, each with its table in {@code src/test/resources/tables}. */
-    private static final Map<String, Operation> REGISTERED = Stream.<Operation>of(new Add(), new Subtract(), new Negate(), new Multiply(), new Divide())
+    private static final Map<String, Operation> REGISTERED = Stream.<Operation>of(new Add(), new Subtract(), new Negate(), new Multiply(), new Divide(), new Power())
             .collect(Collectors.toUnmodifiableMap(Operation::name, Function.identity()));
 
     public static Optional<Operation> get(String name) {

@@ -21,11 +21,12 @@ What is here now:
 - `sibarum.cott.session`: `Session`, the front door: one line in, one `Answer` out, never an exception.
 - `sibarum.cott.analysis`: `Analysis`, everything said about an expression, and `Rung`, how much of the value an
   answer keeps.
-- `sibarum.cott.eval`: the evaluator and the table of operations: so far `+`, `−`, a sign, `×` and `/`, over every
+- `sibarum.cott.eval`: the evaluator and the table of operations: so far `+`, `−`, a sign, `×`, `/` and `^`, over every
   number type.
 - `sibarum.cott.repl`: the prompt.
 
-So far the engine adds, subtracts, multiplies and divides, by zero included, in each number type, showing each step.
+So far the engine adds, subtracts, multiplies, divides (by zero included) and raises to a whole power, in each number
+type, showing each step.
 A quotient is an unreduced pair, `2/4`, shown with its name where it has one and its ray and ratio. Everything else is
 refused with a reason. Each stage's tests are Markdown tables in `cott-engine/src/test/resources/tables`, meant to be read.
 
@@ -36,8 +37,8 @@ refused with a reason. Each stage's tests are Markdown tables in `cott-engine/sr
     rung      exact
     add: 1 + 2 + 3 → 3 + 3
     add: 3 + 3 → 6
-> 1/2
-! / is not in the engine yet
+> 2^-1
+! a negative exponent is not in the engine yet
 ```
 
 `mvn -q compile exec:exec` from the repository's root runs the prompt, and `mvn test` runs the tests.

@@ -231,6 +231,17 @@ What stage 4 settled:
   to the Decimal's digit limit over Decimal, 16 digits otherwise (`Level.digits`).
 - IEEE keeps `-0`, and `1/(-0)` is named `ω`.
 
+What stage 5 settled:
+
+- `a^n` takes a whole `n ≥ 0` only, following cott-lean's `T.power`, which is natural-only: a pair to a power is each
+  side to that power, never reduced (`(2/4)^2` is `4/16`). A negative exponent, an exponent that is a pair (`2^(4/2)`
+  included) and one that is not whole are refused. A Decimal exponent with a whole value, `2.0`, is taken.
+- Exponent zero follows `T.power`: `0^0` is `1`, and every pair to the `0` is `1/1`, `ω` and `0ω` included.
+- The Integer number type keeps only the value, so `(-1)^2` is `1`; keeping it is the invariant-tracking switch
+  (stage 8+), not a ruling.
+- An exponent too large to multiply out is refused before anything is computed, except for a base of `0`, `1` or
+  `−1`. IEEE's power past the largest double is refused, as its other operations are.
+
 ### Stages
 
 | stage | adds | done when |
@@ -240,7 +251,7 @@ What stage 4 settled:
 | 2 ✓ | `×`, juxtaposition | the same |
 | 3 ✓ | `/`, including by `0`: unreduced pairs, lowest terms, projections, `ω` | the same; **the front ends move here** |
 | 4 ✓ | Decimal and IEEE carriers through stages 1–3 | the stage 1–3 tables pass in each carrier |
-| 5 | `^` with whole exponents | its table passes |
+| 5 ✓ | `^` with whole exponents | its table passes |
 | 6 | variables, definitions, functions; `Graph` for polynomials | intercepts and extrema of quadratics are exact |
 | 7 | rational functions: asymptotes, blow-ups, holes | the same |
 | 8+ | `i`, then trig in turns with `e = b`, then logarithms, then zero-scale values | one at a time, as before |

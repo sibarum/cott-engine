@@ -72,6 +72,5 @@ change to the parser, which reads `2 3` as `2·3` today.
 | x(2 + 1) | refused: 'x' is a variable |
 | 2·x | refused: 'x' is a variable |
 | 2i | refused: i is not in the engine yet |
-| 2·3^2 | refused: ^ is not in the engine yet |
 | 2· | refused: expression ends too soon |
 | ·2 | refused: unexpected |

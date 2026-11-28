@@ -107,6 +107,5 @@ Each side of a pair is held to the size limit.
 | input | answer |
 |---|---|
 | 1/x | refused: 'x' is a variable |
-| 1/2^2 | refused: ^ is not in the engine yet |
 | 1/i | refused: i is not in the engine yet |
 | 1/ | refused: expression ends too soon |

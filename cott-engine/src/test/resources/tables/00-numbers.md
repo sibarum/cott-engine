@@ -11,7 +11,6 @@ other line is refused, with a reason, until the stage that builds it.
 | 0 | 0 | as written: 0 | decimal: 0 | exact | — |
 | 123456789012345678901234567890 | 123456789012345678901234567890 | | decimal: 123456789012345678901234567890 | exact | |
 | (7) | 7 | | decimal: 7 | exact | |
-| 7² | refused: ^ is not in the engine yet | | | | |
 | 0.5 | refused: a decimal is not an Integer | | | | |
 
 ## integer small
