@@ -24,11 +24,4 @@ public interface Operation {
      * operation records its own steps, with {@link Context#rewrite}.
      */
     <N> Value<N> apply(Expr node, List<Value<N>> operands, Context<N> cx);
-
-    /** The number a value holds; while {@link Value} has only numbers, every value. */
-    static <N> N number(Value<N> v) {
-        return switch (v) {
-            case Value.Num<N>(N n) -> n;
-        };
-    }
 }

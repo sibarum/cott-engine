@@ -29,6 +29,8 @@ public final class Printer {
                 String right = factor(m.right());
                 boolean juxtapose = m.implicit() && !Character.isDigit(right.charAt(0))
                         && !(m.right() instanceof Expr.Var && m.left() instanceof Expr.Var);
+                // (1/2)(2/3) keeps its bracket: 1/2(2/3) reads as one over a product
+                if (juxtapose && m.left() instanceof Expr.Div) left = "(" + left + ")";
                 yield juxtapose ? left + right : left + "·" + right;
             }
             case Expr.Pow p -> wrap(p.base(), ATOM) + "^" + wrap(p.exponent(), SIGN);

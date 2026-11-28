@@ -71,11 +71,17 @@ public final class Context<N> {
         current = after;
     }
 
-    /** A value in the notation, as its number type writes it. */
-    private Expr written(Value<N> value) {
+    /** A value in the notation: a number as its number type writes it, and a pair as {@code p/q}. */
+    public Expr written(Value<N> value) {
         return switch (value) {
-            case Value.Num<N>(N n) -> new Parser().expression(level.write(n));
+            case Value.Num<N>(N n) -> written(n);
+            case Value.Pair<N>(N p, N q) -> new Expr.Div(written(p), written(q));
         };
+    }
+
+    /** A number in the notation, as its number type writes it. */
+    public Expr written(N n) {
+        return new Parser().expression(level.write(n));
     }
 
     /** {@code e} with the expression at {@code path}, from {@code depth} down, replaced by {@code with}. */

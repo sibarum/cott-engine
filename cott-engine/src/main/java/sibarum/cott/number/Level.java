@@ -46,6 +46,25 @@ public interface Level<V> {
         return Optional.empty();
     }
 
+    /** -1, 0 or 1, as the value is below, at or above zero. */
+    int signum(V a);
+
+    /** The value exactly, as a decimal, for digits that a pair of values divides out to. */
+    BigDecimal exact(V a);
+
+    /**
+     * The greatest common divisor of {@code a} and {@code b}, not negative, or empty where this level has none. It is
+     * what a quotient by the multiples of a pair (its ray) divides out.
+     */
+    default Optional<V> gcd(V a, V b) {
+        return Optional.empty();
+    }
+
+    /** {@code a} with {@code d} divided out, where {@code d} divides it exactly, as a {@link #gcd} does. */
+    default V divideOut(V a, V d) {
+        throw new UnsupportedOperationException("this level has no gcd to divide out");
+    }
+
     /** The value as the calculator writes it. */
     String write(V a);
 

@@ -26,8 +26,11 @@ final class Multiply implements Operation {
 
     @Override
     public <N> Value<N> apply(Expr node, List<Value<N>> operands, Context<N> cx) {
-        Value<N> product = new Value.Num<>(
-                cx.level().mul(Operation.number(operands.get(0)), Operation.number(operands.get(1))));
+        Value<N> a = operands.get(0), b = operands.get(1);
+        var l = cx.level();
+        Value<N> product = a instanceof Value.Num<N>(N x) && b instanceof Value.Num<N>(N y)
+                ? new Value.Num<>(l.mul(x, y))
+                : Ratios.times(Ratios.pair(a, l), Ratios.pair(b, l), l);
         cx.rewrite("multiply", product);
         return product;
     }

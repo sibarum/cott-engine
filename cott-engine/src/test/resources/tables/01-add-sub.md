@@ -91,8 +91,6 @@ What stage 1 still refuses. The operands are evaluated first, so the first refus
 | 1 + 2x | refused: 'x' is a variable |
 | 1 + x | refused: 'x' is a variable |
 | 0.5 + 1 | refused: a decimal is not an Integer |
-| 1 + ω | refused: ω is not in the engine yet |
 | 1 - 2^3 | refused: ^ is not in the engine yet |
-| 1 + 1/2 | refused: / is not in the engine yet |
 | 1 + | refused: expression ends too soon |
 | 1 - - | refused: expression ends too soon |

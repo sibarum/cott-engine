@@ -3,35 +3,101 @@ package sibarum.cott.analysis;
 import sibarum.cott.eval.Context;
 import sibarum.cott.eval.Evaluator;
 import sibarum.cott.notation.Expr;
+import sibarum.cott.notation.Printer;
 import sibarum.cott.number.Level;
 import sibarum.cott.number.NumberType;
 import sibarum.cott.value.Value;
 
+import java.math.BigDecimal;
+import java.math.MathContext;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /** Evaluates a closed expression over one number type and says everything about the value. */
 public final class Analyzer {
 
     private Analyzer() {}
 
+    /** Significant digits of a decimal that a pair divides out to. */
+    private static final MathContext DIGITS = new MathContext(16);
+
     /**
      * The first form is the expression as the operations left it: every value written in place of what reached it, so
-     * a bare number is as typed ({@code 0.50}), and {@code 1 + 2} is {@code 3}.
+     * a bare number is as typed ({@code 0.50}), {@code 1 + 2} is {@code 3}, and {@code 2/4} is {@code 2/4}.
      */
     public static <N> Analysis analyze(Expr input, NumberType type, Level<N> level) {
         Context<N> cx = new Context<>(type, level, input);
         Value<N> value = new Evaluator<>(cx).eval(input);
         Rung rung = level.rounded() ? Rung.UP_TO_ERROR : Rung.EXACT;
-        return new Analysis(input, value, rung,
-                List.of(new Form("as written", cx.current(), rung)),
-                List.of(),
-                List.of(approximation(value, level, rung)),
-                cx.steps());
+        List<Form> forms = new ArrayList<>(List.of(new Form("as written", cx.current(), rung)));
+        List<Projection> projections = new ArrayList<>();
+        List<Approximation> approximations = new ArrayList<>();
+        switch (value) {
+            case Value.Num<N>(N n) ->
+                    approximations.add(new Approximation("decimal", level.write(n), level.approximate(n), 0, rung));
+            case Value.Pair<N> pair -> {
+                name(pair, level).filter(name -> !Printer.print(name).equals(Printer.print(cx.current())))
+                        .ifPresent(name -> forms.add(new Form("named", name, rung)));
+                ray(pair, level).ifPresent(ray -> {
+                    projections.add(new Projection("ray", cx.written(ray), Rung.QUOTIENT));
+                    projections.add(new Projection("ratio", ratio(ray, cx, level), Rung.QUOTIENT));
+                });
+                decimal(pair, level).ifPresent(approximations::add);
+            }
+        }
+        return new Analysis(input, value, rung, forms, projections, approximations, cx.steps());
     }
 
-    private static <N> Approximation approximation(Value<N> value, Level<N> level, Rung rung) {
-        return switch (value) {
-            case Value.Num<N>(N n) -> new Approximation("decimal", level.write(n), level.approximate(n), 0, rung);
-        };
+    /** The pair's own name, where it has one: {@code ω = 1/0}, {@code -ω = -1/0}, {@code 0ω = 0/0}. */
+    private static <N> Optional<Expr> name(Value.Pair<N> pair, Level<N> level) {
+        if (level.signum(pair.q()) != 0) return Optional.empty();
+        BigDecimal p = level.exact(pair.p());
+        if (p.signum() == 0) return Optional.of(new Expr.Mul(Expr.Num.of(0), new Expr.Omega(), true));
+        if (p.compareTo(BigDecimal.ONE) == 0) return Optional.of(new Expr.Omega());
+        if (p.compareTo(BigDecimal.ONE.negate()) == 0) return Optional.of(new Expr.Neg(new Expr.Omega()));
+        return Optional.empty();
+    }
+
+    /**
+     * The quotient by the pair's positive multiples: the common factor divided out, the signs left where they are.
+     * {@code 0/0} has no factor to divide out and is its own ray. Empty where the level has no gcd.
+     */
+    private static <N> Optional<Value.Pair<N>> ray(Value.Pair<N> pair, Level<N> level) {
+        return level.gcd(pair.p(), pair.q()).map(g -> level.signum(g) == 0 ? pair
+                : new Value.Pair<>(level.divideOut(pair.p(), g), level.divideOut(pair.q(), g)));
+    }
+
+    /**
+     * The quotient by every non-zero multiple, written as an ordinary number: the ray with the sign moved to the top,
+     * a whole number where the bottom is 1, {@code ω} for any {@code p/0}, and {@code 0/0} kept apart as {@code 0ω}.
+     */
+    private static <N> Expr ratio(Value.Pair<N> ray, Context<N> cx, Level<N> level) {
+        N p = ray.p(), q = ray.q();
+        if (level.signum(q) == 0)
+            return level.signum(p) == 0 ? new Expr.Mul(Expr.Num.of(0), new Expr.Omega(), true) : new Expr.Omega();
+        if (level.signum(q) < 0) {
+            p = level.neg(p);
+            q = level.neg(q);
+        }
+        return level.exact(q).compareTo(BigDecimal.ONE) == 0 ? cx.written(p) : cx.written(new Value.Pair<>(p, q));
+    }
+
+    /** {@code p/q} as a decimal: exact where it ends within 16 digits, otherwise to 16 digits. None over 0. */
+    private static <N> Optional<Approximation> decimal(Value.Pair<N> pair, Level<N> level) {
+        BigDecimal p = level.exact(pair.p()), q = level.exact(pair.q());
+        if (q.signum() == 0) return Optional.empty();
+        BigDecimal d;
+        Rung rung;
+        try {
+            d = p.divide(q);
+            rung = d.precision() > DIGITS.getPrecision() ? Rung.UP_TO_ERROR : Rung.EXACT;
+            if (rung == Rung.UP_TO_ERROR) d = d.round(DIGITS);
+        } catch (ArithmeticException endless) {
+            d = p.divide(q, DIGITS);
+            rung = Rung.UP_TO_ERROR;
+        }
+        String digits = d.signum() == 0 ? "0" : d.stripTrailingZeros().toPlainString();
+        return Optional.of(new Approximation("decimal", digits, d.doubleValue(), 0, rung));
     }
 }

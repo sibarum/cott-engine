@@ -195,8 +195,9 @@ in these ways, each closed by the stage named:
 - `Analysis.value` is a plain `Value<?>`. It becomes optional with free variables (stage 6).
 - `Analysis` has no `graph` (stages 6–7) and no `citations` (when question 1 is decided).
 - `Session.sample` comes with the graph (stage 6).
-- `Value` has only `Num`. `Pair` and `Algebra` come with division (stage 3).
-- `+`, `−`, the sign and `×` are registered over Integer only. Over Decimal and IEEE they are refused until stage 4.
+- `Value` has `Num` and `Pair(p, q)`, the ratio pair, with number coordinates. `Algebra`, and pairs with pair
+  coordinates, come when a second pair type is needed (`i`, stage 8+).
+- `+`, `−`, the sign, `×`, `/` and `ω` are built over Integer only. Over Decimal and IEEE they are refused until stage 4.
 
 What stage 1 settled about the API:
 
@@ -210,6 +211,17 @@ What stage 1 settled about the API:
 What stage 2 settled: a product written side by side is the same operation as `·`, and two numbers side by side
 (`2 3`) are refused by the parser, which used to read them as `2·3`.
 
+What stage 3 settled:
+
+- `a/b` is the pair, never reduced, by zero as by anything else; pair arithmetic is cott-lean's `T` (`Ratios`). Pair
+  subtraction, `(ad − bc)/bd`, has no Lean definition behind it yet.
+- A pair answers with a **named** form where it has a name (`ω`, `-ω`, `0ω`; `_0` and `_1` wait on question 2), and
+  two quotient projections: **ray** (the common factor divided out, signs kept) and **ratio** (any non-zero multiple,
+  written as an ordinary number). Its decimal is to 16 digits; a pair over 0 has none.
+- `ω` is kept as input (question 3) and is the pair `1/0`.
+- `Level` gained `signum`, `exact`, `gcd` and `divideOut`, which the projections and the decimal use.
+- The printer keeps the bracket on a quotient that is the left factor of a product written side by side: `(1/2)(2/3)`.
+
 ### Stages
 
 | stage | adds | done when |
@@ -217,7 +229,7 @@ What stage 2 settled: a product written side by side is the same operation as `�
 | 0 ✓ | skeleton: `Session`, `Answer`, `Analysis` of a bare integer, REPL, table-test harness | `7` answers with one form and one approximation |
 | 1 ✓ | `+`, `−`, unary `−` over Integer | its table passes |
 | 2 ✓ | `×`, juxtaposition | the same |
-| 3 | `/`, including by `0`: unreduced pairs, lowest terms, projections, `ω` | the same; **the front ends move here** |
+| 3 ✓ | `/`, including by `0`: unreduced pairs, lowest terms, projections, `ω` | the same; **the front ends move here** |
 | 4 | Decimal and IEEE carriers through stages 1–3 | the stage 1–3 tables pass in each carrier |
 | 5 | `^` with whole exponents | its table passes |
 | 6 | variables, definitions, functions; `Graph` for polynomials | intercepts and extrema of quadratics are exact |
@@ -232,6 +244,6 @@ What stage 2 settled: a product written side by side is the same operation as `�
    as the reference?
 2. **`_0` and `_1`.** Ordinary notation has no spelling for them. Are they kept as input, given some other spelling, or
    left out until an operation produces them?
-3. **`ω` as input.** It is kept, as `ω` and as the `\o` escape at the REPL. Is that right?
+3. **`ω` as input.** Kept, as the pair `1/0` (stage 3). Whether the REPL also takes `\o` for it is still open.
 4. **When the front ends move.** After stage 3 is my suggestion; earlier means writing against an API that is still
    changing.

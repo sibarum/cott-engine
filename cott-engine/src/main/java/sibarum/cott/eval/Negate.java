@@ -27,7 +27,11 @@ final class Negate implements Operation {
 
     @Override
     public <N> Value<N> apply(Expr node, List<Value<N>> operands, Context<N> cx) {
-        Value<N> negated = new Value.Num<>(cx.level().neg(Operation.number(operands.getFirst())));
+        var l = cx.level();
+        Value<N> negated = switch (operands.getFirst()) {
+            case Value.Num<N>(N x) -> new Value.Num<>(l.neg(x));
+            case Value.Pair<N> x -> Ratios.neg(x, l);
+        };
         cx.rewrite("negate", negated);
         return negated;
     }

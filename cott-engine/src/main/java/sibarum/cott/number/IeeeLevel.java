@@ -72,6 +72,17 @@ public final class IeeeLevel implements Level<Double> {
     }
 
     @Override
+    public int signum(Double a) {
+        return (int) Math.signum(a);
+    }
+
+    /** The double's exact binary value; a NaN or an infinity has none. */
+    @Override
+    public BigDecimal exact(Double a) {
+        return new BigDecimal(a);
+    }
+
+    @Override
     public String write(Double a) {
         return display(a);
     }

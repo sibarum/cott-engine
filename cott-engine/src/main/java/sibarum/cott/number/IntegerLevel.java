@@ -79,6 +79,26 @@ public final class IntegerLevel implements Level<BigInteger> {
     }
 
     @Override
+    public int signum(BigInteger a) {
+        return a.signum();
+    }
+
+    @Override
+    public BigDecimal exact(BigInteger a) {
+        return new BigDecimal(a);
+    }
+
+    @Override
+    public Optional<BigInteger> gcd(BigInteger a, BigInteger b) {
+        return Optional.of(a.gcd(b));
+    }
+
+    @Override
+    public BigInteger divideOut(BigInteger a, BigInteger d) {
+        return a.divide(d);
+    }
+
+    @Override
     public String write(BigInteger a) {
         return a.toString();
     }

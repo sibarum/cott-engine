@@ -115,6 +115,16 @@ public final class DecimalLevel implements Level<BigDecimal> {
 
     /** Positional from {@code 10^-6} up to {@code 10^21}, and as {@code 1.5·10^-7} outside that, as a double is written. */
     @Override
+    public int signum(BigDecimal a) {
+        return a.signum();
+    }
+
+    @Override
+    public BigDecimal exact(BigDecimal a) {
+        return a;
+    }
+
+    @Override
     public String write(BigDecimal a) {
         if (a.signum() == 0) return a.scale() <= 0 ? "0" : a.toPlainString();
         int exponent = a.precision() - a.scale() - 1;

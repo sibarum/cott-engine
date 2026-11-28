@@ -1,0 +1,35 @@
+package sibarum.cott.eval;
+
+import sibarum.cott.notation.Expr;
+import sibarum.cott.number.NumberType;
+import sibarum.cott.value.Value;
+
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * {@code a / b}: the pair {@code a/b}, never reduced, by zero as by anything else. It is {@code a} times the reciprocal
+ * of {@code b}, so two whole numbers give the pair of them, {@code 1/0} is {@code ω} and {@code 0/0} is {@code 0ω}.
+ * Table: {@code tables/03-divide.md}.
+ */
+final class Divide implements Operation {
+
+    @Override
+    public String name() {
+        return "/";
+    }
+
+    @Override
+    public Set<NumberType> numberTypes() {
+        return EnumSet.of(NumberType.INTEGER);
+    }
+
+    @Override
+    public <N> Value<N> apply(Expr node, List<Value<N>> operands, Context<N> cx) {
+        var l = cx.level();
+        Value<N> quotient = Ratios.divide(Ratios.pair(operands.get(0), l), Ratios.pair(operands.get(1), l), l);
+        cx.rewrite("divide", quotient);
+        return quotient;
+    }
+}

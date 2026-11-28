@@ -21,11 +21,12 @@ What is here now:
 - `sibarum.cott.session`: `Session`, the front door: one line in, one `Answer` out, never an exception.
 - `sibarum.cott.analysis`: `Analysis`, everything said about an expression, and `Rung`, how much of the value an
   answer keeps.
-- `sibarum.cott.eval`: the evaluator and the table of operations: so far `+`, `−`, a sign and `×`, over Integer.
+- `sibarum.cott.eval`: the evaluator and the table of operations: so far `+`, `−`, a sign, `×` and `/`, over Integer.
 - `sibarum.cott.repl`: the prompt.
 
-So far the engine adds, subtracts and multiplies Integers, showing each step, and refuses everything else with a reason. Each stage's tests are
-Markdown tables in `cott-engine/src/test/resources/tables`, meant to be read.
+So far the engine adds, subtracts, multiplies and divides Integers, by zero included, showing each step. A quotient is
+an unreduced pair, `2/4`, shown with its name where it has one and its ray and ratio. Everything else is refused with a
+reason. Each stage's tests are Markdown tables in `cott-engine/src/test/resources/tables`, meant to be read.
 
 ```
 > 1 + 2 + 3

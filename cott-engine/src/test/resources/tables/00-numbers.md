@@ -44,8 +44,6 @@ Lines the engine reads but does not evaluate yet, and lines it cannot read.
 
 | input | answer |
 |---|---|
-| 1/0 | refused: / is not in the engine yet |
-| ω | refused: ω is not in the engine yet |
 | i | refused: i is not in the engine yet |
 | x | refused: 'x' is a variable |
 | x = 2 | refused: definitions are not in the engine yet |

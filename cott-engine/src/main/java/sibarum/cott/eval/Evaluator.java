@@ -26,7 +26,12 @@ public final class Evaluator<N> {
             case Expr.Decimal d -> new Value.Num<>(cx.level().ofDecimal(d.value()).orElseThrow(() -> new Refusal(
                     "a decimal is not an Integer: whether " + Printer.print(d)
                             + " is a pair over a power of ten or in lowest terms is not chosen")));
-            case Expr.Omega o -> throw Refusal.notYet("ω");
+            // ω is the pair 1/0 (Lean's T(1,0)), over the number types / is built in
+            case Expr.Omega o -> {
+                if (!Operations.get("/").orElseThrow().numberTypes().contains(cx.numberType()))
+                    throw Refusal.notYet("ω over " + cx.numberType().label());
+                yield new Value.Pair<>(cx.level().one(), cx.level().zero());
+            }
             case Expr.Named n -> throw Refusal.notYet(n.name());
             case Expr.Var v -> throw new Refusal("'" + v.name() + "' is a variable, and variables are not in the engine yet");
             default -> apply(e, Operations.node(e).orElseThrow());

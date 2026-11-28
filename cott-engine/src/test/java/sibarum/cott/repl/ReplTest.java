@@ -41,10 +41,17 @@ class ReplTest {
     }
 
     @Test
+    void aPairShowsItsNameAndProjections() throws IOException {
+        String out = session("2/0\n");
+        assertTrue(out.contains("= 2/0\n"), out);
+        assertTrue(out.contains("    ray     1/0   (quotient)\n    ratio   ω   (quotient)\n"), out);
+    }
+
+    @Test
     void aRefusalSaysWhyAndWhere() throws IOException {
-        String out = session("1 +\n1/2\n");
+        String out = session("1 +\n2^3\n");
         assertTrue(out.contains("     ^\n! expression ends too soon"), out);
-        assertTrue(out.contains("! / is not in the engine yet"), out);
+        assertTrue(out.contains("! ^ is not in the engine yet"), out);
     }
 
     @Test
