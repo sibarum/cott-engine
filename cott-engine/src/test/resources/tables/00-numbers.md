@@ -39,14 +39,15 @@ other line is refused, with a reason, until the stage that builds it.
 
 ## default
 
-Lines the engine reads but does not evaluate yet, and lines it cannot read.
+Lines the engine reads but does not evaluate yet, and lines it cannot read. A variable and a definition are answered
+since stage 6.
 
 | input | answer |
 |---|---|
 | i | refused: i is not in the engine yet |
-| x | refused: 'x' is a variable |
-| x = 2 | refused: definitions are not in the engine yet |
-| f(x) = x | refused: functions are not in the engine yet |
+| x | x |
+| x = 2 | defined: x = 2 |
+| f(x) = x | defined: f(x) = x |
 | x == 1 | refused: equations are not in the engine yet |
 | 2 + | refused: expression ends too soon |
 | 1 $ 2 | refused: unexpected character '$' |

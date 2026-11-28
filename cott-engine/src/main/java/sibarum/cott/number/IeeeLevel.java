@@ -77,6 +77,14 @@ public final class IeeeLevel implements Level<Double> {
         return (int) Math.signum(a);
     }
 
+    /** Exact where the rounded root squares back to {@code a}. */
+    @Override
+    public Optional<Double> sqrtExact(Double a) {
+        if (a < 0) return Optional.empty();
+        double s = Math.sqrt(a);
+        return s * s == a ? Optional.of(s) : Optional.empty();
+    }
+
     /** The double's exact binary value; a NaN or an infinity has none. */
     @Override
     public BigDecimal exact(Double a) {

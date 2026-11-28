@@ -187,14 +187,15 @@ operation means one class, one registration and one table of tests. Each operati
 plus the theorem it cites if citations stay. You read the table and agree with it before the operation is merged.
 
 The tables are Markdown files in `cott-engine/src/test/resources/tables`, run by `TablesTest`, whose comment gives the
-format. A `## heading` names the modes, and each row is one line typed at a new session.
+format. A `## heading` names the modes, and each row is typed at a new session: one line, or several joined by `; `.
 
 **As built so far.** The API above is the target, and it is reached one stage at a time. What is built differs from it
 in these ways, each closed by the stage named:
 
-- `Analysis.value` is a plain `Value<?>`. It becomes optional with free variables (stage 6).
-- `Analysis` has no `graph` (stages 6–7) and no `citations` (when question 1 is decided).
-- `Session.sample` comes with the graph (stage 6).
+- `Analysis` has no `citations` (when question 1 is decided).
+- `Graph` is a record of x-intercepts, y-intercept and extrema over `Coordinate`s, not yet a sealed `Feature` set;
+  asymptotes, blow-ups and holes join it in stage 7. `Session.sample` returns `Sample(x, y)` records.
+- `Answer.Defined` also carries the parameters, so `f(x) = x^2` can be written back.
 - `Value` has `Num` and `Pair(p, q)`, the ratio pair, with number coordinates. `Algebra`, and pairs with pair
   coordinates, come when a second pair type is needed (`i`, stage 8+).
 
@@ -242,6 +243,22 @@ What stage 5 settled:
 - An exponent too large to multiply out is refused before anything is computed, except for a base of `0`, `1` or
   `−1`. IEEE's power past the largest double is refused, as its other operations are.
 
+What stage 6 settled:
+
+- A name that is not defined is a free variable. The evaluator works out every part without one, with its steps, and
+  leaves the rest as written; such an answer has no value (`Analysis.value` is empty) and no approximations.
+- `a = 3` and `f(x) = …` are kept as written and put in where they are used, each a step (`substitute`, `apply`); a
+  function's arguments are put in before they are evaluated. A definition that reaches itself is refused.
+- With one free variable, the expression's polynomial is collected in the operations' own arithmetic, pairs never
+  reduced, and shown as a second form, `polynomial`, where it is written differently. Collecting drops a term whose
+  coefficient is zero, which is where it erases (`x − x`, `(x + 1)(x − 1)`, `1x`, `x^0`): the Integer's regime, the
+  invariant-tracking switch (stage 8+), not a ruling.
+- The graph's coordinates are the formulas' pairs, unreduced: `x^2 − 1` has x-intercepts `-2/2, 2/2`. A root that is
+  not whole is written with `√`, `(0 + √8)/2`, which is output only: `√` is not read or evaluated yet. Above degree 2,
+  roots and extrema are found numerically, but a cubic's extremum `x` is exact. There is no graph for a quadratic with
+  a pair coefficient, a coefficient over 0, or what is not a polynomial (`1/x`, `2^x`).
+- IEEE keeps `-0` in coordinates too: `-b` for a `b` of `0` is `-0`.
+
 ### Stages
 
 | stage | adds | done when |
@@ -252,7 +269,7 @@ What stage 5 settled:
 | 3 ✓ | `/`, including by `0`: unreduced pairs, lowest terms, projections, `ω` | the same; **the front ends move here** |
 | 4 ✓ | Decimal and IEEE carriers through stages 1–3 | the stage 1–3 tables pass in each carrier |
 | 5 ✓ | `^` with whole exponents | its table passes |
-| 6 | variables, definitions, functions; `Graph` for polynomials | intercepts and extrema of quadratics are exact |
+| 6 ✓ | variables, definitions, functions; `Graph` for polynomials | intercepts and extrema of quadratics are exact |
 | 7 | rational functions: asymptotes, blow-ups, holes | the same |
 | 8+ | `i`, then trig in turns with `e = b`, then logarithms, then zero-scale values | one at a time, as before |
 

@@ -2,15 +2,24 @@ package sibarum.cott.eval;
 
 import sibarum.cott.notation.Expr;
 import sibarum.cott.notation.Printer;
+import sibarum.cott.notation.Statement;
+import sibarum.cott.notation.Substitution;
 import sibarum.cott.value.Value;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 /**
- * Evaluates a closed expression over one number type. A literal is a number of the type; anything else is the
+ * Evaluates an expression over one number type. A literal is a number of the type; anything else is the
  * {@link Operation} its {@link Operations#node node} names, applied to its operands' values, innermost first and left
  * to right. An operation that has not been built, or not over this number type, is refused.
+ *
+ * <p>A defined value or function is put in where it is used, a step, and then evaluated there. A name that is not
+ * defined is a free variable: it has no value, and nothing that holds it is applied, so it is left as written while
+ * every part without one is worked out.
  */
 public final class Evaluator<N> {
 
@@ -20,37 +29,58 @@ public final class Evaluator<N> {
         this.cx = cx;
     }
 
-    public Value<N> eval(Expr e) {
+    /** The value, or empty where a free variable is left in the expression. */
+    public Optional<Value<N>> eval(Expr e) {
         return switch (e) {
-            case Expr.Num n -> new Value.Num<>(cx.level().ofInteger(n.value()));
-            case Expr.Decimal d -> new Value.Num<>(cx.level().ofDecimal(d.value()).orElseThrow(() -> new Refusal(
+            case Expr.Num n -> Optional.of(new Value.Num<>(cx.level().ofInteger(n.value())));
+            case Expr.Decimal d -> Optional.of(new Value.Num<>(cx.level().ofDecimal(d.value()).orElseThrow(() -> new Refusal(
                     "a decimal is not an Integer: whether " + Printer.print(d)
-                            + " is a pair over a power of ten or in lowest terms is not chosen")));
+                            + " is a pair over a power of ten or in lowest terms is not chosen"))));
             // ω is the pair 1/0 (Lean's T(1,0)), over the number types / is built in
             case Expr.Omega o -> {
                 if (!Operations.get("/").orElseThrow().numberTypes().contains(cx.numberType()))
                     throw Refusal.notYet("ω over " + cx.numberType().label());
-                yield new Value.Pair<>(cx.level().one(), cx.level().zero());
+                yield Optional.of(new Value.Pair<>(cx.level().one(), cx.level().zero()));
             }
             case Expr.Named n -> throw Refusal.notYet(n.name());
-            case Expr.Var v -> throw new Refusal("'" + v.name() + "' is a variable, and variables are not in the engine yet");
+            case Expr.Var v -> {
+                Expr definition = cx.definitions().values().get(v.name());
+                if (definition == null) yield Optional.empty();
+                cx.rewrite("substitute", definition);
+                yield eval(definition);
+            }
+            case Expr.Call c -> {
+                Statement.Define f = cx.definitions().functions().get(c.name());
+                if (f == null) throw Refusal.notYet(c.name() + "(…)");
+                if (f.params().size() != c.args().size())
+                    throw new Refusal(c.name() + " takes " + f.params().size()
+                            + (f.params().size() == 1 ? " argument" : " arguments"));
+                Map<String, Expr> actual = new HashMap<>();
+                for (int i = 0; i < c.args().size(); i++) actual.put(f.params().get(i), c.args().get(i));
+                Expr body = Substitution.bind(f.body(), actual);
+                cx.rewrite("apply", body);
+                yield eval(body);
+            }
             default -> apply(e, Operations.node(e).orElseThrow());
         };
     }
 
-    private Value<N> apply(Expr e, Operations.Node node) {
+    private Optional<Value<N>> apply(Expr e, Operations.Node node) {
         Operation op = Operations.get(node.name()).orElseThrow(() -> Refusal.notYet(node.written()));
         if (!op.numberTypes().contains(cx.numberType()))
             throw Refusal.notYet(node.written() + " over " + cx.numberType().label());
         List<Value<N>> operands = new ArrayList<>();
+        boolean free = false;
         for (int i = 0; i < node.operands().size(); i++) {
             cx.enter(i);
             try {
-                operands.add(eval(node.operands().get(i)));
+                Optional<Value<N>> v = eval(node.operands().get(i));
+                if (v.isPresent()) operands.add(v.get());
+                else free = true;
             } finally {
                 cx.leave();
             }
         }
-        return op.apply(e, operands, cx);
+        return free ? Optional.empty() : Optional.of(op.apply(e, operands, cx));
     }
 }

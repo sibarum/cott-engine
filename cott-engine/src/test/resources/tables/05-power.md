@@ -26,7 +26,7 @@ is `2^9`, and a sign in front is outside it, so `-2^2` is `-4`.
 | 2·3^2 | 18 | | | power: 2·3^2 → 2·9; multiply: 2·9 → 18 | exact |
 | 1 + 2^2 | 5 | | | power: 1 + 2^2 → 1 + 4; add: 1 + 4 → 5 | exact |
 | -2^2 | -4 | | | power: -2^2 → -4 | exact |
-| 2x^2 | refused: 'x' is a variable | | | | |
+| 2x^2 | 2x^2 | | | | |
 
 ## integer
 

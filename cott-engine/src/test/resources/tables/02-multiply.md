@@ -68,9 +68,9 @@ change to the parser, which reads `2 3` as `2·3` today.
 | input | answer |
 |---|---|
 | 2 3 | refused: two numbers side by side |
-| 2x | refused: 'x' is a variable |
-| x(2 + 1) | refused: 'x' is a variable |
-| 2·x | refused: 'x' is a variable |
+| 2x | 2x |
+| x(2 + 1) | x·3 |
+| 2·x | 2·x |
 | 2i | refused: i is not in the engine yet |
 | 2· | refused: expression ends too soon |
 | ·2 | refused: unexpected |

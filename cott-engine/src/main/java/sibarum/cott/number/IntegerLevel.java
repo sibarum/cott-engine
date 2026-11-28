@@ -84,6 +84,13 @@ public final class IntegerLevel implements Level<BigInteger> {
     }
 
     @Override
+    public Optional<BigInteger> sqrtExact(BigInteger a) {
+        if (a.signum() < 0) return Optional.empty();
+        BigInteger s = a.sqrt();
+        return s.multiply(s).equals(a) ? Optional.of(s) : Optional.empty();
+    }
+
+    @Override
     public BigDecimal exact(BigInteger a) {
         return new BigDecimal(a);
     }

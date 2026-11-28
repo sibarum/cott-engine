@@ -28,9 +28,15 @@ public final class Context<N> {
     private final List<Step> steps = new ArrayList<>();
     /** Where the evaluator is: the operand indices from the root down. */
     private final Deque<Integer> path = new ArrayDeque<>();
+    private final Definitions definitions;
     private Expr current;
 
     public Context(NumberType numberType, Level<N> level, Expr input) {
+        this(numberType, level, input, Definitions.NONE);
+    }
+
+    public Context(NumberType numberType, Level<N> level, Expr input, Definitions definitions) {
+        this.definitions = definitions;
         this.numberType = numberType;
         this.level = level;
         this.current = input;
@@ -66,9 +72,18 @@ public final class Context<N> {
      * {@code rule} naming it.
      */
     public void rewrite(String rule, Value<N> value) {
-        Expr after = replace(current, List.copyOf(path), 0, written(value));
+        rewrite(rule, written(value));
+    }
+
+    /** Writes {@code with} in place of the expression being evaluated: a definition put in where it is used. */
+    void rewrite(String rule, Expr with) {
+        Expr after = replace(current, List.copyOf(path), 0, with);
         if (!Printer.print(after).equals(Printer.print(current))) steps.add(new Step(rule, current, after));
         current = after;
+    }
+
+    public Definitions definitions() {
+        return definitions;
     }
 
     /** A value in the notation: a number as its number type writes it, and a pair as {@code p/q}. */

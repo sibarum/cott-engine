@@ -39,17 +39,20 @@ import static org.junit.jupiter.api.Assertions.fail;
  * and agreed with before the code they test is merged.
  *
  * <p>A {@code ## heading} names the modes the tables under it run in, by key ({@code ## decimal small}), or
- * {@code ## default}. Each table row is one line typed at a new session in those modes. The header row names the
- * columns, and a table has only the columns it checks:
+ * {@code ## default}. Each table row is typed at a new session in those modes. The header row names the columns, and a
+ * table has only the columns it checks:
  *
  * <ul>
- *   <li>{@code input}: the line typed. Required.</li>
- *   <li>{@code answer}: the first form, as written in plain text; or {@code refused: <words>}, a refusal whose reason
- *       contains those words.</li>
+ *   <li>{@code input}: the line typed, or several joined by {@code ; }, typed in order; the last one's answer is
+ *       checked. Required.</li>
+ *   <li>{@code answer}: the first form, as written in plain text; {@code defined: <definition>}, a definition as
+ *       written; or {@code refused: <words>}, a refusal whose reason contains those words.</li>
  *   <li>{@code forms}, {@code projections}, {@code approximations}: every one, each as {@code name: text}, joined by
  *       {@code ; }. Approximations are written with their digits.</li>
  *   <li>{@code steps}: every step, each as {@code rule: before → after}, joined by {@code ; }.</li>
  *   <li>{@code rung}: the answer's rung, by its label.</li>
+ *   <li>{@code graph}: the graph's features, joined by {@code ; }, as {@link sibarum.cott.analysis.Graph#features}
+ *       writes them; {@code —} where there is no graph.</li>
  * </ul>
  *
  * <p>An empty cell is not checked; {@code —} says there are none. A {@code |} inside a cell is written {@code \|}.
@@ -62,7 +65,8 @@ class TablesTest {
             "approximations", a -> joined(a.approximations(), (Approximation x) -> x.name() + ": " + x.digits()),
             "steps", a -> joined(a.steps(), (Step s) ->
                     s.rule() + ": " + Printer.print(s.before()) + " → " + Printer.print(s.after())),
-            "rung", a -> a.rung().label());
+            "rung", a -> a.rung().label(),
+            "graph", a -> a.graph().map(g -> String.join("; ", g.features())).orElse("—"));
 
     @TestFactory
     Stream<DynamicNode> tables() throws IOException, URISyntaxException {
@@ -110,10 +114,19 @@ class TablesTest {
     private static void check(String where, List<Mode> modes, List<String> columns, List<String> row) {
         assertEquals(columns.size(), row.size(), where + ": the row has " + row.size() + " cells, the header " + columns.size());
         String input = row.get(columns.indexOf("input"));
-        Answer answer = new Session(modes.toArray(Mode[]::new)).enter(input);
+        Session session = new Session(modes.toArray(Mode[]::new));
+        Answer answer = null;
+        for (String line : input.split("; ")) answer = session.enter(line);
         for (int i = 0; i < columns.size(); i++) {
             String column = columns.get(i), expected = row.get(i);
             if (column.equals("input") || expected.isEmpty()) continue;
+            if (column.equals("answer") && expected.startsWith("defined:")) {
+                Answer.Defined d = assertInstanceOf(Answer.Defined.class, answer, where + ": " + answer);
+                String params = d.params().isEmpty() ? "" : "(" + String.join(", ", d.params()) + ")";
+                assertEquals(expected.substring("defined:".length()).strip(),
+                        d.name() + params + " = " + Printer.print(d.definition()), where + ": answer");
+                continue;
+            }
             if (column.equals("answer") && expected.startsWith("refused:")) {
                 Answer.Refused r = assertInstanceOf(Answer.Refused.class, answer, where + ": " + answer);
                 String words = expected.substring("refused:".length()).strip();

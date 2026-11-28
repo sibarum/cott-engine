@@ -49,6 +49,11 @@ public interface Level<V> {
     /** -1, 0 or 1, as the value is below, at or above zero. */
     int signum(V a);
 
+    /** The square root of {@code a} where it is a value of this level exactly, otherwise empty. */
+    default Optional<V> sqrtExact(V a) {
+        return Optional.empty();
+    }
+
     /** The value exactly, as a decimal, for digits that a pair of values divides out to. */
     BigDecimal exact(V a);
 

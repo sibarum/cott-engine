@@ -68,12 +68,13 @@ where it is reached, even if a later operation would bring it back.
 
 ## default
 
-What stage 1 still refuses. The operands are evaluated first, so the first refusal reached is the one given.
+What stage 1 refused. The operands are evaluated first, so the first refusal reached is the one given. A variable is
+answered since stage 6, left as written.
 
 | input | answer |
 |---|---|
-| 1 + 2x | refused: 'x' is a variable |
-| 1 + x | refused: 'x' is a variable |
+| 1 + 2x | 1 + 2x |
+| 1 + x | 1 + x |
 | 0.5 + 1 | refused: a decimal is not an Integer |
 | 1 - i | refused: i is not in the engine yet |
 | 1 + | refused: expression ends too soon |

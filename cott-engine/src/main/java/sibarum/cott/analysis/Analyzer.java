@@ -1,9 +1,12 @@
 package sibarum.cott.analysis;
 
 import sibarum.cott.eval.Context;
+import sibarum.cott.eval.Definitions;
 import sibarum.cott.eval.Evaluator;
+import sibarum.cott.eval.Polynomial;
 import sibarum.cott.notation.Expr;
 import sibarum.cott.notation.Printer;
+import sibarum.cott.notation.Substitution;
 import sibarum.cott.number.Level;
 import sibarum.cott.number.NumberType;
 import sibarum.cott.value.Value;
@@ -13,37 +16,64 @@ import java.math.MathContext;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
-/** Evaluates a closed expression over one number type and says everything about the value. */
+/** Evaluates an expression over one number type and says everything about it. */
 public final class Analyzer {
 
     private Analyzer() {}
 
+    public static <N> Analysis analyze(Expr input, NumberType type, Level<N> level) {
+        return analyze(input, type, level, Definitions.NONE);
+    }
+
     /**
      * The first form is the expression as the operations left it: every value written in place of what reached it, so
-     * a bare number is as typed ({@code 0.50}), {@code 1 + 2} is {@code 3}, and {@code 2/4} is {@code 2/4}.
+     * a bare number is as typed ({@code 0.50}), {@code 1 + 2} is {@code 3}, and {@code 2/4} is {@code 2/4}. With a free
+     * variable there is no value; the parts without one are worked out, and with exactly one free variable the
+     * expression's polynomial, where it is one, is a second form and gives the graph.
      */
-    public static <N> Analysis analyze(Expr input, NumberType type, Level<N> level) {
-        Context<N> cx = new Context<>(type, level, input);
-        Value<N> value = new Evaluator<>(cx).eval(input);
-        Rung rung = level.rounded() ? Rung.UP_TO_ERROR : Rung.EXACT;
-        List<Form> forms = new ArrayList<>(List.of(new Form("as written", cx.current(), rung)));
+    public static <N> Analysis analyze(Expr input, NumberType type, Level<N> level, Definitions definitions) {
+        Context<N> cx = new Context<>(type, level, input, definitions);
+        Optional<Value<N>> value = new Evaluator<>(cx).eval(input);
+        List<Form> forms = new ArrayList<>(List.of(new Form("as written", cx.current(), Rung.EXACT)));
         List<Projection> projections = new ArrayList<>();
         List<Approximation> approximations = new ArrayList<>();
-        switch (value) {
-            case Value.Num<N>(N n) ->
-                    approximations.add(new Approximation("decimal", level.write(n), level.approximate(n), 0, rung));
-            case Value.Pair<N> pair -> {
-                name(pair, level).filter(name -> !Printer.print(name).equals(Printer.print(cx.current())))
-                        .ifPresent(name -> forms.add(new Form("named", name, rung)));
-                ray(pair, level).ifPresent(ray -> {
-                    projections.add(new Projection("ray", cx.written(ray), Rung.QUOTIENT));
-                    projections.add(new Projection("ratio", ratio(ray, cx, level), Rung.QUOTIENT));
-                });
-                decimal(pair, level).ifPresent(approximations::add);
+        Optional<Graph> graph = Optional.empty();
+        if (value.isPresent()) {
+            switch (value.get()) {
+                case Value.Num<N>(N n) -> approximations.add(new Approximation("decimal", level.write(n), level.approximate(n), 0, rung(level)));
+                case Value.Pair<N> pair -> {
+                    name(pair, level).filter(name -> !Printer.print(name).equals(Printer.print(cx.current())))
+                            .ifPresent(name -> forms.add(new Form("named", name, Rung.EXACT)));
+                    ray(pair, level).ifPresent(ray -> {
+                        projections.add(new Projection("ray", cx.written(ray), Rung.QUOTIENT));
+                        projections.add(new Projection("ratio", ratio(ray, cx, level), Rung.QUOTIENT));
+                    });
+                    decimal(pair, level).ifPresent(approximations::add);
+                }
+            }
+        } else {
+            Set<String> free = Substitution.free(cx.current());
+            if (free.size() == 1) {
+                String variable = free.iterator().next();
+                Optional<Polynomial<N>> polynomial = Polynomial.of(cx.current(), variable, level);
+                if (polynomial.isPresent()) {
+                    Expr collected = polynomial.get().written(variable, cx);
+                    if (!Printer.print(collected).equals(Printer.print(cx.current())))
+                        forms.add(new Form("polynomial", collected, Rung.EXACT));
+                    graph = polynomial.get().graph(variable, cx);
+                }
             }
         }
-        return new Analysis(input, value, rung, forms, projections, approximations, cx.steps());
+        // every rung waits for the end: a Decimal knows only now whether it rounded
+        Rung rung = rung(level);
+        List<Form> ranked = forms.stream().map(f -> new Form(f.name(), f.math(), rung)).toList();
+        return new Analysis(input, value.<Value<?>>map(v -> v), rung, ranked, projections, approximations, cx.steps(), graph);
+    }
+
+    private static Rung rung(Level<?> level) {
+        return level.rounded() ? Rung.UP_TO_ERROR : Rung.EXACT;
     }
 
     /** The pair's own name, where it has one: {@code ω = 1/0}, {@code -ω = -1/0}, {@code 0ω = 0/0}. */

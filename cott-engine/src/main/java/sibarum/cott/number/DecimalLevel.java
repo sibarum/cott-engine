@@ -119,6 +119,20 @@ public final class DecimalLevel implements Level<BigDecimal> {
         return a.signum();
     }
 
+    /** Exact where the digits are a square at an even scale: the root of {@code 2.25} is {@code 1.5}. */
+    @Override
+    public Optional<BigDecimal> sqrtExact(BigDecimal a) {
+        if (a.signum() < 0) return Optional.empty();
+        BigInteger u = a.unscaledValue();
+        int scale = a.scale();
+        if (Math.floorMod(scale, 2) == 1) {
+            u = u.multiply(BigInteger.TEN);
+            scale++;
+        }
+        BigInteger s = u.sqrt();
+        return s.multiply(s).equals(u) ? Optional.of(new BigDecimal(s, scale / 2)) : Optional.empty();
+    }
+
     @Override
     public BigDecimal exact(BigDecimal a) {
         return a;

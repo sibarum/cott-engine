@@ -19,14 +19,15 @@ What is here now:
 - `sibarum.cott.number`: the number types the values are built on, Integer, Decimal and IEEE 64-bit, each within a
   size limit.
 - `sibarum.cott.session`: `Session`, the front door: one line in, one `Answer` out, never an exception.
-- `sibarum.cott.analysis`: `Analysis`, everything said about an expression, and `Rung`, how much of the value an
+- `sibarum.cott.analysis`: `Analysis`, everything said about an expression, its `Graph`, and `Rung`, how much of the value an
   answer keeps.
 - `sibarum.cott.eval`: the evaluator and the table of operations: so far `+`, `−`, a sign, `×`, `/` and `^`, over every
   number type.
 - `sibarum.cott.repl`: the prompt.
 
 So far the engine adds, subtracts, multiplies, divides (by zero included) and raises to a whole power, in each number
-type, showing each step.
+type, showing each step. It keeps definitions, `a = 3` and `f(x) = x^2 + 1`, leaves a free variable as written, and
+gives the graph of a polynomial in one variable: its intercepts and turning points, exact for a quadratic.
 A quotient is an unreduced pair, `2/4`, shown with its name where it has one and its ray and ratio. Everything else is
 refused with a reason. Each stage's tests are Markdown tables in `cott-engine/src/test/resources/tables`, meant to be read.
 

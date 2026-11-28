@@ -68,9 +68,15 @@ public final class Repl {
                 r.position().ifPresent(p -> out.println(" ".repeat(2 + p) + "^"));
                 out.println("! " + r.reason());
             }
-            case Answer.Defined d -> out.println(d.name() + " = " + Printer.print(d.definition()));
+            case Answer.Defined d -> out.println(defined(d));
             case Answer.Analyzed a -> analysis(a.analysis(), out);
         }
+    }
+
+    /** {@code a = 3}, {@code f(x) = x^2 + 1}: the definition as written. */
+    private static String defined(Answer.Defined d) {
+        String params = d.params().isEmpty() ? "" : "(" + String.join(", ", d.params()) + ")";
+        return d.name() + params + " = " + Printer.print(d.definition());
     }
 
     private static void analysis(Analysis a, PrintStream out) {
@@ -82,6 +88,10 @@ public final class Repl {
         rows.add(new String[]{"rung", a.rung().label()});
         int width = rows.stream().mapToInt(r -> r[0].length()).max().orElse(0);
         for (String[] r : rows) out.println("    " + r[0] + " ".repeat(width - r[0].length() + 3) + r[1]);
+        a.graph().ifPresent(g -> {
+            out.println("    graph in " + g.variable());
+            for (String feature : g.features()) out.println("      " + feature);
+        });
         for (Step s : a.steps())
             out.println("    " + s.rule() + ": " + Printer.print(s.before()) + " → " + Printer.print(s.after()));
     }
@@ -93,6 +103,7 @@ public final class Repl {
 
     private static void help(PrintStream out) {
         out.println("Type a number or an expression in + − × / ^, as 7, 1 + 2 - -3, 2(1 + 2), 2/4, 1/0 or 2^3. Operations are added one at a time; one not built yet is refused.");
+        out.println("Define a value or a function, as a = 3 or f(x) = x^2 - 1, and use it, as f(2). An expression in one variable, as x^2 - 1, has a graph.");
         out.println(":mode lists the modes, and :mode <key> changes one, as in :mode decimal.");
         out.println(":help shows this, :quit leaves.");
     }

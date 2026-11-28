@@ -19,6 +19,8 @@ public final class Printer {
             case Expr.Omega o -> "ω";
             case Expr.Named n -> n.name();
             case Expr.Var v -> v.name();
+            // a square root, written only in a graph, never read: √8
+            case Expr.Call c when c.name().equals("√") && c.args().size() == 1 -> "√" + wrap(c.args().getFirst(), ATOM);
             case Expr.Call c -> c.name() + c.args().stream().map(Printer::print).collect(Collectors.joining(", ", "(", ")"));
             case Expr.Neg n -> "-" + wrap(n.operand(), SIGN);
             case Expr.Add a -> wrap(a.left(), SUM) + " + " + wrap(a.right(), PRODUCT);
