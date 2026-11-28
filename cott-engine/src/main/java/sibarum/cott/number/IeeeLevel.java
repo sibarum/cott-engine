@@ -9,8 +9,9 @@ import java.util.Optional;
 /**
  * {@link NumberType#IEEE}: IEEE 754 binary64, the {@code double}. Each operation is the IEEE operation itself,
  * rounded to nearest, ties to even: {@code a − b} is subtraction and {@code a / b} is division, not
- * {@code a + (−b)} and {@code a · (1/b)}, which round differently. So {@code 1/0} is {@code ∞}, {@code 0/0} is
- * {@code NaN}, and {@code −0} is kept apart from {@code 0}. {@code ^} is {@link StrictMath#pow}, the same on every
+ * {@code a + (−b)} and {@code a · (1/b)}, which round differently. {@code −0} is kept apart from {@code 0}. A result past
+ * the largest double is refused. The engine's {@code /} makes a pair and never uses {@link #divide}, so {@code ∞} and
+ * {@code NaN} are never reached. {@code ^} is {@link StrictMath#pow}, the same on every
  * machine.
  */
 public final class IeeeLevel implements Level<Double> {
@@ -28,27 +29,27 @@ public final class IeeeLevel implements Level<Double> {
     /** Rounded once, to the nearest double. */
     @Override
     public Double ofInteger(BigInteger n) {
-        return n.doubleValue();
+        return finite(n.doubleValue());
     }
 
     @Override
     public Optional<Double> ofDecimal(BigDecimal d) {
-        return Optional.of(d.doubleValue());
+        return Optional.of(finite(d.doubleValue()));
     }
 
     @Override
     public Double add(Double a, Double b) {
-        return a + b;
+        return finite(a + b);
     }
 
     @Override
     public Double sub(Double a, Double b) {
-        return a - b;
+        return finite(a - b);
     }
 
     @Override
     public Double mul(Double a, Double b) {
-        return a * b;
+        return finite(a * b);
     }
 
     @Override
@@ -90,6 +91,12 @@ public final class IeeeLevel implements Level<Double> {
     @Override
     public double approximate(Double a) {
         return a;
+    }
+
+    /** A result past the largest double is refused: the engine gives {@code ∞} and {@code NaN} no reading. */
+    private static double finite(double x) {
+        if (Double.isInfinite(x) || Double.isNaN(x)) throw new LimitExceeded("a result past the largest double");
+        return x;
     }
 
     /** A double is taken as rounded, whether or not this one happened to be. */

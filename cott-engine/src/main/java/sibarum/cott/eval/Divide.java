@@ -11,7 +11,7 @@ import java.util.Set;
 /**
  * {@code a / b}: the pair {@code a/b}, never reduced, by zero as by anything else. It is {@code a} times the reciprocal
  * of {@code b}, so two whole numbers give the pair of them, {@code 1/0} is {@code ω} and {@code 0/0} is {@code 0ω}.
- * Table: {@code tables/03-divide.md}.
+ * Table: {@code tables/03-divide.md}, {@code tables/04-number-types.md}.
  */
 final class Divide implements Operation {
 
@@ -22,7 +22,7 @@ final class Divide implements Operation {
 
     @Override
     public Set<NumberType> numberTypes() {
-        return EnumSet.of(NumberType.INTEGER);
+        return EnumSet.allOf(NumberType.class);
     }
 
     @Override

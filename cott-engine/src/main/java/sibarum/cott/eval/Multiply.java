@@ -10,7 +10,7 @@ import java.util.Set;
 
 /**
  * {@code a × b}, however it is written: {@code ·}, {@code *}, {@code ×}, {@code ⋅}, or side by side, as {@code 2(3)}.
- * Table: {@code tables/02-multiply.md}.
+ * Table: {@code tables/02-multiply.md}, {@code tables/04-number-types.md}.
  */
 final class Multiply implements Operation {
 
@@ -21,7 +21,7 @@ final class Multiply implements Operation {
 
     @Override
     public Set<NumberType> numberTypes() {
-        return EnumSet.of(NumberType.INTEGER);
+        return EnumSet.allOf(NumberType.class);
     }
 
     @Override

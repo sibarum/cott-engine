@@ -66,22 +66,6 @@ where it is reached, even if a later operation would bring it back.
 | 18446744073709551615 + 1 - 1 | refused: more than 64 bits | |
 | 18446744073709551615 - 1 + 1 | 18446744073709551615 | exact |
 
-## decimal
-
-Decimal and IEEE come in stage 4, which runs this table in each of them. Until then they refuse.
-
-| input | answer |
-|---|---|
-| 1 + 2 | refused: + over Decimal is not in the engine yet |
-| 5 - 3 | refused: − over Decimal is not in the engine yet |
-| -0.5 | refused: a sign − over Decimal is not in the engine yet |
-
-## ieee64
-
-| input | answer |
-|---|---|
-| 1 + 2 | refused: + over IEEE 64-bit is not in the engine yet |
-
 ## default
 
 What stage 1 still refuses. The operands are evaluated first, so the first refusal reached is the one given.

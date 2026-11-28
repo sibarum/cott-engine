@@ -102,19 +102,6 @@ Each side of a pair is held to the size limit.
 | (1/4294967296)(1/4294967296) | refused: more than 64 bits |
 | 18446744073709551615/2 + 1 | refused: more than 64 bits |
 
-## decimal
-
-| input | answer |
-|---|---|
-| 1/2 | refused: / over Decimal is not in the engine yet |
-| ω | refused: ω over Decimal is not in the engine yet |
-
-## ieee64
-
-| input | answer |
-|---|---|
-| 1/2 | refused: / over IEEE 64-bit is not in the engine yet |
-
 ## default
 
 | input | answer |

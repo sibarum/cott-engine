@@ -19,9 +19,6 @@ public final class Analyzer {
 
     private Analyzer() {}
 
-    /** Significant digits of a decimal that a pair divides out to. */
-    private static final MathContext DIGITS = new MathContext(16);
-
     /**
      * The first form is the expression as the operations left it: every value written in place of what reached it, so
      * a bare number is as typed ({@code 0.50}), {@code 1 + 2} is {@code 3}, and {@code 2/4} is {@code 2/4}.
@@ -83,21 +80,22 @@ public final class Analyzer {
         return level.exact(q).compareTo(BigDecimal.ONE) == 0 ? cx.written(p) : cx.written(new Value.Pair<>(p, q));
     }
 
-    /** {@code p/q} as a decimal: exact where it ends within 16 digits, otherwise to 16 digits. None over 0. */
+    /** {@code p/q} as a decimal: exact where it ends within the level's digits, otherwise to them. None over 0. */
     private static <N> Optional<Approximation> decimal(Value.Pair<N> pair, Level<N> level) {
         BigDecimal p = level.exact(pair.p()), q = level.exact(pair.q());
         if (q.signum() == 0) return Optional.empty();
+        MathContext digits = new MathContext(level.digits());
         BigDecimal d;
         Rung rung;
         try {
             d = p.divide(q);
-            rung = d.precision() > DIGITS.getPrecision() ? Rung.UP_TO_ERROR : Rung.EXACT;
-            if (rung == Rung.UP_TO_ERROR) d = d.round(DIGITS);
+            rung = d.precision() > digits.getPrecision() ? Rung.UP_TO_ERROR : Rung.EXACT;
+            if (rung == Rung.UP_TO_ERROR) d = d.round(digits);
         } catch (ArithmeticException endless) {
-            d = p.divide(q, DIGITS);
+            d = p.divide(q, digits);
             rung = Rung.UP_TO_ERROR;
         }
-        String digits = d.signum() == 0 ? "0" : d.stripTrailingZeros().toPlainString();
-        return Optional.of(new Approximation("decimal", digits, d.doubleValue(), 0, rung));
+        String text = d.signum() == 0 ? "0" : d.stripTrailingZeros().toPlainString();
+        return Optional.of(new Approximation("decimal", text, d.doubleValue(), 0, rung));
     }
 }

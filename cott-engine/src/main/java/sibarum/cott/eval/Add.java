@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Set;
 
 /** {@code a + b}: two whole numbers add as integers, and with a pair on either side it is the pair sum. Tables:
- * {@code tables/01-add-sub.md}, {@code tables/03-divide.md}. */
+ * {@code tables/01-add-sub.md}, {@code tables/03-divide.md}, {@code tables/04-number-types.md}. */
 final class Add implements Operation {
 
     @Override
@@ -19,7 +19,7 @@ final class Add implements Operation {
 
     @Override
     public Set<NumberType> numberTypes() {
-        return EnumSet.of(NumberType.INTEGER);
+        return EnumSet.allOf(NumberType.class);
     }
 
     @Override

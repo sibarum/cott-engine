@@ -10,7 +10,7 @@ import java.util.Set;
 
 /**
  * {@code a − b}, an operation of its own: it is not rewritten as {@code a + (−b)}, and its step says subtract. Table:
- * {@code tables/01-add-sub.md}.
+ * {@code tables/01-add-sub.md}, {@code tables/04-number-types.md}.
  */
 final class Subtract implements Operation {
 
@@ -21,7 +21,7 @@ final class Subtract implements Operation {
 
     @Override
     public Set<NumberType> numberTypes() {
-        return EnumSet.of(NumberType.INTEGER);
+        return EnumSet.allOf(NumberType.class);
     }
 
     @Override

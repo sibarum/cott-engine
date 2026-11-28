@@ -124,6 +124,27 @@ public final class DecimalLevel implements Level<BigDecimal> {
         return a;
     }
 
+    /** The Decimal's own limit: a pair's decimal is given to as many digits as its numbers hold. */
+    @Override
+    public int digits() {
+        return context.getPrecision();
+    }
+
+    /** At the finer of the two scales, so the gcd of {@code 0.5} and {@code 2} is {@code 0.5}. */
+    @Override
+    public Optional<BigDecimal> gcd(BigDecimal a, BigDecimal b) {
+        int scale = Math.max(0, Math.max(a.scale(), b.scale()));
+        BigInteger g = a.setScale(scale).unscaledValue().gcd(b.setScale(scale).unscaledValue());
+        return Optional.of(new BigDecimal(g, scale));
+    }
+
+    /** A whole number, written without a scale: {@code 2 / 0.5} is {@code 4}. */
+    @Override
+    public BigDecimal divideOut(BigDecimal a, BigDecimal d) {
+        BigDecimal q = a.divide(d).stripTrailingZeros();
+        return q.scale() < 0 ? q.setScale(0) : q;
+    }
+
     @Override
     public String write(BigDecimal a) {
         if (a.signum() == 0) return a.scale() <= 0 ? "0" : a.toPlainString();

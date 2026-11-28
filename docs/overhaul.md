@@ -197,7 +197,6 @@ in these ways, each closed by the stage named:
 - `Session.sample` comes with the graph (stage 6).
 - `Value` has `Num` and `Pair(p, q)`, the ratio pair, with number coordinates. `Algebra`, and pairs with pair
   coordinates, come when a second pair type is needed (`i`, stage 8+).
-- `+`, `−`, the sign, `×`, `/` and `ω` are built over Integer only. Over Decimal and IEEE they are refused until stage 4.
 
 What stage 1 settled about the API:
 
@@ -222,6 +221,16 @@ What stage 3 settled:
 - `Level` gained `signum`, `exact`, `gcd` and `divideOut`, which the projections and the decimal use.
 - The printer keeps the bracket on a quotient that is the left factor of a product written side by side: `(1/2)(2/3)`.
 
+What stage 4 settled:
+
+- Every operation so far is built over Integer, Decimal and IEEE, in one table (`04-number-types.md`) rather than the
+  stage 1–3 tables rerun, since the digits and rungs differ in each.
+- No number type divides: `/` is the pair in each, so IEEE never reaches `∞` or `NaN`, and a result past the largest
+  double is refused.
+- A Decimal pair has a ray and ratio, from the gcd at the finer scale; an IEEE pair has neither. A pair's decimal is
+  to the Decimal's digit limit over Decimal, 16 digits otherwise (`Level.digits`).
+- IEEE keeps `-0`, and `1/(-0)` is named `ω`.
+
 ### Stages
 
 | stage | adds | done when |
@@ -230,7 +239,7 @@ What stage 3 settled:
 | 1 ✓ | `+`, `−`, unary `−` over Integer | its table passes |
 | 2 ✓ | `×`, juxtaposition | the same |
 | 3 ✓ | `/`, including by `0`: unreduced pairs, lowest terms, projections, `ω` | the same; **the front ends move here** |
-| 4 | Decimal and IEEE carriers through stages 1–3 | the stage 1–3 tables pass in each carrier |
+| 4 ✓ | Decimal and IEEE carriers through stages 1–3 | the stage 1–3 tables pass in each carrier |
 | 5 | `^` with whole exponents | its table passes |
 | 6 | variables, definitions, functions; `Graph` for polynomials | intercepts and extrema of quadratics are exact |
 | 7 | rational functions: asymptotes, blow-ups, holes | the same |

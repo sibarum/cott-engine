@@ -11,7 +11,7 @@ import java.util.Set;
 /**
  * A sign, {@code −a}. On a number, as {@code -3}, it is how a negative number is written, and the rewrite records no
  * step; where it changes what is written, as {@code --3 → 3} or {@code -0 → 0}, it does. Table:
- * {@code tables/01-add-sub.md}.
+ * {@code tables/01-add-sub.md}, {@code tables/04-number-types.md}.
  */
 final class Negate implements Operation {
 
@@ -22,7 +22,7 @@ final class Negate implements Operation {
 
     @Override
     public Set<NumberType> numberTypes() {
-        return EnumSet.of(NumberType.INTEGER);
+        return EnumSet.allOf(NumberType.class);
     }
 
     @Override

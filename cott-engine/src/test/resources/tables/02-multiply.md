@@ -60,19 +60,6 @@ The size limit counts the bits of the magnitude. A product past it is refused wh
 | -4294967296·4294967296 | refused: more than 64 bits | |
 | 4294967296·4294967296 - 1 | refused: more than 64 bits | |
 
-## decimal
-
-| input | answer |
-|---|---|
-| 2·3 | refused: × over Decimal is not in the engine yet |
-| 2(3) | refused: × over Decimal is not in the engine yet |
-
-## ieee64
-
-| input | answer |
-|---|---|
-| 2·3 | refused: × over IEEE 64-bit is not in the engine yet |
-
 ## default
 
 Two numbers side by side are not a product in common notation, so they are refused rather than multiplied. This is a

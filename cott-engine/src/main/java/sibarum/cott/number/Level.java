@@ -65,6 +65,11 @@ public interface Level<V> {
         throw new UnsupportedOperationException("this level has no gcd to divide out");
     }
 
+    /** Significant digits for a decimal that a pair divides out to. */
+    default int digits() {
+        return 16;
+    }
+
     /** The value as the calculator writes it. */
     String write(V a);
 
