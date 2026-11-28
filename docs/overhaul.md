@@ -1,0 +1,213 @@
+# The 0.2.0 overhaul
+
+Draft, 2026-11-28. Two parts: what goes, and the shape of what replaces it.
+
+The engine today is about 5,550 lines of main code and 3,670 of tests. About 1,300 lines of main code are kept,
+some of them trimmed. Everything else is deleted and rebuilt one operation at a time, each operation tested to the
+end before the next one is started.
+
+---
+
+## Part 1: what goes
+
+### Kept
+
+| file | lines | what changes |
+|---|---:|---|
+| `algebra/Level.java` | 51 | moves to `sibarum.cott.number` |
+| `algebra/IntegerLevel.java` | 95 | moves; throws a size-limit refusal instead of `CalculatorException` |
+| `algebra/DecimalLevel.java` | 128 | the same |
+| `algebra/IeeeLevel.java` | 115 | moves |
+| `algebra/NumberType.java` | 50 | moves |
+| `algebra/SizeLimit.java` | 54 | moves |
+| `algebra/Rung.java` | 31 | moves to `sibarum.cott.analysis`; every form and feature carries one |
+| `calculator/Mode.java`, `Modeset.java` | 81 | move to `sibarum.cott.session`; only `NUMBER_TYPE` and `SIZE_LIMIT` are left for now |
+| `notation/Parser.java` | 361 | loses the constructors (`Q(1, 2)` …) and the `_0`/`_1` names; keeps everything else |
+| `notation/Expr.java` | 56 | loses `Construct`; also becomes the tree the answers are written in (Part 2) |
+| `notation/Statement.java` | 25 | unchanged |
+| `notation/Substitution.java` | 80 | loses its `Construct` case |
+| `notation/Printer.java` | 65 | writes common notation only |
+| `notation/SyntaxException.java` | 16 | unchanged |
+| `cott-engine-api`, `cott-engine-windows` | 86 | unchanged |
+
+Tests kept: `ParserTest`, `EquationTest` and `LevelTest`, which needs its exception type changed. `ConstructorTest` goes
+along with the constructors.
+
+### Deleted
+
+| what | lines | why |
+|---|---:|---|
+| `traction/*`: `T`, `T2`, `TC`, `CC`, `CTC`, `Dial`, `Spin`, `Winding`, `DivZero`, `Quotient`, `RationalTrig` | ~790 | The old flat-pair model. It is kept today only as a host for citations and as the input to `projection/*`. `DivZero` has no users. |
+| `projection/*`: `Projection`, `Projections`, `QuotientProjection`, `Display`, `Classical`, `Rational`, `Angle` | ~220 | These work only on a flat `T`. Projections come back as fields of an `Analysis`. |
+| `algebra/Evaluator.java` | 764 | Every operation and mode in one class, with values passed as `Object`. Rebuilt one operation at a time. |
+| `algebra/Readings.java` | 517 | Readings as strings keyed by name, in constructor notation. This is where the display problem comes from. |
+| `algebra/Simplifier.java`, `Rewriter.java`, `Chebyshev.java` | ~890 | Three overlapping simplifiers that return only the end result, with no steps. One rewriter that records its steps replaces them. |
+| `algebra/Logs.java`, `Base.java` | ~200 | Come back with logarithms and trig. Kept in git history as a reference. |
+| `algebra/Form.java`, `Cancellation.java` | ~85 | Modes from the experiments. They come back only if an operation needs them; `Cancellation` probably returns with zero-scale values, as the setting for erase-or-track. |
+| `algebra/Pair.java`, `TractionAlgebra.java` | ~95 | Replaced by the typed `Value` in Part 2. Algebras are added back as operations need them. |
+| `calculator/Calculator.java`, `Result.java`, `CalculatorException.java` | ~400 | The god class and its string result. Replaced by `Session` and `Answer`. |
+| `calculator/Trig.java`, `Limits.java`, `Escapes.java` | ~205 | Trig comes back as its own stage. Escapes go with the notation. |
+| `calculator/Repl.java` | 142 | Rewritten as a thin printer of an `Analysis`. It becomes the quickest way to check each stage by hand. |
+| `traction/Lean.java` + `CitationTest` | ~155 | **Depends on question 1 below.** If citations stay, both move to the new packages. |
+| every other test | ~3,300 | They check printed strings or the old types. |
+
+The README is rewritten from scratch once stage 3 lands. Until then it says only what the engine does.
+
+### What breaks downstream
+
+Both front ends stop compiling until they move to the new API:
+
+- **calculator-vexel-demo** uses `Calculator`, `Result`, `Readings.complex`, `Simplifier`, `Cancellation` and the
+  `constructed` flag. Its own plot analysis (`Graph.java`, `Landmarks.java`) is replaced by `Analysis.graph()`.
+- **vexelray-cruncher** uses `Calculator`, `Rewriter` and `Substitution`, and has its own `Sampling` and `Reals`.
+
+My suggestion is to move both after stage 3, when there is enough of the API to be worth moving to. Until then they can
+stay pinned to the last 0.1 build.
+
+---
+
+## Part 2: the API
+
+### Packages
+
+```
+sibarum.cott.notation   Parser, Expr, Statement, Substitution, Printer         (kept)
+sibarum.cott.number     Level and the three carriers, NumberType, SizeLimit    (kept)
+sibarum.cott.value      Value, Algebra                                          new
+sibarum.cott.eval       Evaluator, Operation, one class per operation           new
+sibarum.cott.analysis   Analysis and its parts, Rung                            new
+sibarum.cott.session    Session, Answer, Mode, Modeset                          new
+sibarum.cott.repl       Repl                                                    rewritten
+```
+
+### The front door
+
+```java
+public final class Session {
+    public Session();
+    public Session(Mode... modes);
+
+    public Mode mode(Modeset m);
+    public void set(Mode m);
+
+    /** One line of input. Never throws for anything the user typed. */
+    public Answer enter(String line);
+
+    /** y for a range of x, when the answer has one free variable. */
+    public List<Sample> sample(Analysis a, double from, double to, int count);
+}
+
+public sealed interface Answer {
+    record Defined(String name, Expr definition) implements Answer {}
+    record Analyzed(Analysis analysis) implements Answer {}
+    /** What was typed is not read, or not evaluated: where, and why, in plain words. */
+    record Refused(String reason, OptionalInt position) implements Answer {}
+}
+```
+
+User errors become `Refused`, not exceptions. An operation that has not been built yet is a `Refused` too ("× is not in
+the engine yet"). That is how the engine can ship with only `+` and `−` in it and still answer every line.
+
+### The answer
+
+```java
+public record Analysis(
+        Expr input,                       // as parsed
+        Optional<Value<?>> value,         // empty while a variable is still free
+        Rung rung,                        // how much of the value the answer holds
+        List<Form> forms,                 // alternate exact forms; the first is as written
+        List<Projection> projections,     // ray, ratio, classical, angle, ...
+        List<Approximation> approximations,
+        List<Step> steps,                 // how the value was reached
+        Optional<Graph> graph,            // when exactly one variable is free
+        List<String> citations) {}        // cott-lean, if question 1 keeps them
+
+public record Form(String name, Expr math, Rung rung) {}           // "as written", "lowest terms", ...
+public record Projection(String name, Expr math, Rung rung) {}
+public record Approximation(String name, String digits, double re, double im, Rung rung) {}
+public record Step(String rule, Expr before, Expr after) {}
+```
+
+**Every piece of maths in an answer is an `Expr`, in common notation, never a string.** Front ends typeset the tree
+themselves, and calculator-vexel-demo already does this for input. `Printer.print` gives the plain-text version for the
+REPL and for tests. No `T(p, q)` reaches a user: the pair is what the engine holds, and the forms and projections are
+how it is shown.
+
+What was written is kept: the first form is always the value as written (`2/4`, not `1/2`), and the reduced forms come
+after it with their rungs.
+
+### The graph
+
+```java
+public record Graph(
+        String variable,
+        List<Feature.Intercept> xIntercepts,
+        Optional<Feature.Intercept> yIntercept,
+        List<Feature.Extremum> extrema,
+        List<Feature.Asymptote> asymptotes,
+        List<Feature.BlowUp> blowUps,          // where the value reaches ω
+        List<Feature.Hole> holes) {}           // 0/0 points the curve passes over
+
+/** A coordinate: exact when the engine found it exactly, always with a double for drawing. */
+public record Coordinate(Optional<Expr> exact, double approx, Rung rung) {}
+```
+
+`Feature` is a sealed set of records over `Coordinate`s. Features are exact where the operations so far can find them
+(the roots of a quadratic, say), and otherwise found numerically and marked `UP_TO_ERROR`. The front ends stop
+computing landmarks themselves.
+
+### Values
+
+```java
+/** N is the number type's carrier: BigInteger, BigDecimal or Double. One evaluation has one N. */
+public sealed interface Value<N> {
+    record Num<N>(N n) implements Value<N> {}
+    record Pair<N>(Algebra algebra, Value<N> p, Value<N> q) implements Value<N> {}  // never reduced
+}
+```
+
+This is the same model as today's `Pair`, but typed. The evaluator is `Evaluator<N>` over a `Level<N>`, so the
+`Object` values, the `instanceof` chains and the unchecked casts are gone, and a missing case is a compile error.
+`Algebra` starts empty and gains a constant only when an operation needs it.
+
+### One operation at a time
+
+```java
+interface Operation {
+    /** The symbol or name it is reached by: "+", "−", "neg", "×", "/", "^", ... */
+    String name();
+    <N> Value<N> apply(List<Value<N>> args, Context<N> cx);   // cx: the Level, the modes, the step recorder
+}
+```
+
+The evaluator dispatches to a table of registered operations, and anything not in the table is refused. Adding an
+operation means one class, one registration and one table of tests. Each operation records its own `Step`s.
+
+**Tests are tables.** Each operation gets a table with columns for input, value, forms, projections and approximations,
+plus the theorem it cites if citations stay. You read the table and agree with it before the operation is merged.
+
+### Stages
+
+| stage | adds | done when |
+|---|---|---|
+| 0 | skeleton: `Session`, `Answer`, `Analysis` of a bare integer, REPL, table-test harness | `7` answers with one form and one approximation |
+| 1 | `+`, `−`, unary `−` over Integer | its table passes |
+| 2 | `×`, juxtaposition | the same |
+| 3 | `/`, including by `0`: unreduced pairs, lowest terms, projections, `ω` | the same; **the front ends move here** |
+| 4 | Decimal and IEEE carriers through stages 1–3 | the stage 1–3 tables pass in each carrier |
+| 5 | `^` with whole exponents | its table passes |
+| 6 | variables, definitions, functions; `Graph` for polynomials | intercepts and extrema of quadratics are exact |
+| 7 | rational functions: asymptotes, blow-ups, holes | the same |
+| 8+ | `i`, then trig in turns with `e = b`, then logarithms, then zero-scale values | one at a time, as before |
+
+---
+
+## Open questions
+
+1. **Citations.** Do `@Lean` and `CitationTest` come back with each operation, or do the hand-checked tables take over
+   as the reference?
+2. **`_0` and `_1`.** Ordinary notation has no spelling for them. Are they kept as input, given some other spelling, or
+   left out until an operation produces them?
+3. **`ω` as input.** It is kept, as `ω` and as the `\o` escape at the REPL. Is that right?
+4. **When the front ends move.** After stage 3 is my suggestion; earlier means writing against an API that is still
+   changing.
