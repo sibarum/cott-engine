@@ -14,8 +14,8 @@ public final class Operations {
 
     private Operations() {}
 
-    /** Every operation built so far. Stage 0 has none: a number is the only thing evaluated. */
-    private static final Map<String, Operation> REGISTERED = Stream.<Operation>of()
+    /** Every operation built so far, each with its table in {@code src/test/resources/tables}. */
+    private static final Map<String, Operation> REGISTERED = Stream.<Operation>of(new Add(), new Subtract(), new Negate())
             .collect(Collectors.toUnmodifiableMap(Operation::name, Function.identity()));
 
     public static Optional<Operation> get(String name) {

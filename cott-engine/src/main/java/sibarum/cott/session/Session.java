@@ -53,7 +53,7 @@ public final class Session {
     public Answer enter(String line) {
         try {
             return switch (new Parser().statement(line)) {
-                case Statement.Expression e -> new Answer.Analyzed(Analyzer.analyze(e.expr(), numberType().level(sizeLimit())));
+                case Statement.Expression e -> new Answer.Analyzed(Analyzer.analyze(e.expr(), numberType(), numberType().level(sizeLimit())));
                 case Statement.Assign a -> refused("definitions are not in the engine yet");
                 case Statement.Define d -> refused("functions are not in the engine yet");
                 case Statement.Equation q -> refused("equations are not in the engine yet");

@@ -7,8 +7,8 @@ import java.util.Optional;
 
 /**
  * {@link NumberType#INTEGER}: {@link BigInteger}, exact. There is no division here, not even where it would come out
- * whole: {@code 6/3} is the pair {@code Q(6, 3)}, and answering {@code 2} would be a quotient. A number with more bits
- * than the limit is refused, since rounding it would change the pair it is in.
+ * whole: {@code 6/3} is the pair {@code Q(6, 3)}, and answering {@code 2} would be a quotient. A number whose magnitude has more bits
+ * than the limit is refused, on either side of zero, since rounding it would change the pair it is in.
  */
 public final class IntegerLevel implements Level<BigInteger> {
 
@@ -89,7 +89,7 @@ public final class IntegerLevel implements Level<BigInteger> {
     }
 
     private BigInteger checked(BigInteger n) {
-        if (n.bitLength() > maxBits) tooLarge("an integer");
+        if (n.abs().bitLength() > maxBits) tooLarge("an integer");
         return n;
     }
 

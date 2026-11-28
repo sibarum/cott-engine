@@ -189,21 +189,30 @@ plus the theorem it cites if citations stay. You read the table and agree with i
 The tables are Markdown files in `cott-engine/src/test/resources/tables`, run by `TablesTest`, whose comment gives the
 format. A `## heading` names the modes, and each row is one line typed at a new session.
 
-**As built in stage 0.** The API above is the target, and it is reached one stage at a time. Stage 0 differs from it in
-these ways, each closed by the stage named:
+**As built so far.** The API above is the target, and it is reached one stage at a time. What is built differs from it
+in these ways, each closed by the stage named:
 
 - `Analysis.value` is a plain `Value<?>`. It becomes optional with free variables (stage 6).
 - `Analysis` has no `graph` (stages 6–7) and no `citations` (when question 1 is decided).
 - `Session.sample` comes with the graph (stage 6).
 - `Value` has only `Num`. `Pair` and `Algebra` come with division (stage 3).
-- No operation is registered yet, so every operator is refused as not built.
+- `+`, `−` and the sign are registered over Integer only. Over Decimal and IEEE they are refused until stage 4.
+
+What stage 1 settled about the API:
+
+- `Operation.apply(node, operands, cx)` also takes the expression as written, and `Operation.numberTypes()` names the
+  number types its table has been run in.
+- A step rewrites the whole expression. `Context.rewrite(rule, value)` writes the value in place of the operation
+  being applied, and records a step only when that changes what is written, so `-3` takes no step and `--3 → 3` does.
+  The first form is the expression as the operations left it.
+- The Integer size limit counts the bits of the magnitude, so it is the same on both sides of zero.
 
 ### Stages
 
 | stage | adds | done when |
 |---|---|---|
 | 0 ✓ | skeleton: `Session`, `Answer`, `Analysis` of a bare integer, REPL, table-test harness | `7` answers with one form and one approximation |
-| 1 | `+`, `−`, unary `−` over Integer | its table passes |
+| 1 ✓ | `+`, `−`, unary `−` over Integer | its table passes |
 | 2 | `×`, juxtaposition | the same |
 | 3 | `/`, including by `0`: unreduced pairs, lowest terms, projections, `ω` | the same; **the front ends move here** |
 | 4 | Decimal and IEEE carriers through stages 1–3 | the stage 1–3 tables pass in each carrier |

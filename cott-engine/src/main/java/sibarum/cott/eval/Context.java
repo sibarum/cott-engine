@@ -2,31 +2,113 @@ package sibarum.cott.eval;
 
 import sibarum.cott.analysis.Step;
 import sibarum.cott.notation.Expr;
+import sibarum.cott.notation.Parser;
+import sibarum.cott.notation.Printer;
 import sibarum.cott.number.Level;
+import sibarum.cott.number.NumberType;
+import sibarum.cott.value.Value;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
 
-/** What an operation works with: the number type's level, and the steps taken so far. One per evaluation. */
+/**
+ * What an operation works with: the number type and its level, the whole expression as rewritten so far, and the
+ * steps taken. One per evaluation.
+ *
+ * <p>The evaluator says where in the expression it is ({@link #enter}, {@link #leave}). An operation that reaches a
+ * value calls {@link #rewrite}, which writes that value in place of the operation and records the step, when the
+ * rewrite changes what is written.
+ */
 public final class Context<N> {
 
+    private final NumberType numberType;
     private final Level<N> level;
     private final List<Step> steps = new ArrayList<>();
+    /** Where the evaluator is: the operand indices from the root down. */
+    private final Deque<Integer> path = new ArrayDeque<>();
+    private Expr current;
 
-    public Context(Level<N> level) {
+    public Context(NumberType numberType, Level<N> level, Expr input) {
+        this.numberType = numberType;
         this.level = level;
+        this.current = input;
+    }
+
+    public NumberType numberType() {
+        return numberType;
     }
 
     public Level<N> level() {
         return level;
     }
 
-    /** Records one step, in the order taken. */
-    public void step(String rule, Expr before, Expr after) {
-        steps.add(new Step(rule, before, after));
+    /** The whole expression, with every value reached so far written in place of what reached it. */
+    public Expr current() {
+        return current;
     }
 
     public List<Step> steps() {
         return List.copyOf(steps);
+    }
+
+    void enter(int operand) {
+        path.addLast(operand);
+    }
+
+    void leave() {
+        path.removeLast();
+    }
+
+    /**
+     * Writes {@code value} in place of the operation being applied. When that changes what is written, it is a step,
+     * {@code rule} naming it.
+     */
+    public void rewrite(String rule, Value<N> value) {
+        Expr after = replace(current, List.copyOf(path), 0, written(value));
+        if (!Printer.print(after).equals(Printer.print(current))) steps.add(new Step(rule, current, after));
+        current = after;
+    }
+
+    /** A value in the notation, as its number type writes it. */
+    private Expr written(Value<N> value) {
+        return switch (value) {
+            case Value.Num<N>(N n) -> new Parser().expression(level.write(n));
+        };
+    }
+
+    /** {@code e} with the expression at {@code path}, from {@code depth} down, replaced by {@code with}. */
+    private static Expr replace(Expr e, List<Integer> path, int depth, Expr with) {
+        if (depth == path.size()) return with;
+        int i = path.get(depth);
+        return switch (e) {
+            case Expr.Neg n -> new Expr.Neg(replace(n.operand(), path, depth + 1, with));
+            case Expr.Add a -> i == 0
+                    ? new Expr.Add(replace(a.left(), path, depth + 1, with), a.right())
+                    : new Expr.Add(a.left(), replace(a.right(), path, depth + 1, with));
+            case Expr.Sub s -> i == 0
+                    ? new Expr.Sub(replace(s.left(), path, depth + 1, with), s.right())
+                    : new Expr.Sub(s.left(), replace(s.right(), path, depth + 1, with));
+            case Expr.Mul m -> i == 0
+                    ? new Expr.Mul(replace(m.left(), path, depth + 1, with), m.right(), m.implicit())
+                    : new Expr.Mul(m.left(), replace(m.right(), path, depth + 1, with), m.implicit());
+            case Expr.Div d -> i == 0
+                    ? new Expr.Div(replace(d.left(), path, depth + 1, with), d.right())
+                    : new Expr.Div(d.left(), replace(d.right(), path, depth + 1, with));
+            case Expr.Pow p -> i == 0
+                    ? new Expr.Pow(replace(p.base(), path, depth + 1, with), p.exponent())
+                    : new Expr.Pow(p.base(), replace(p.exponent(), path, depth + 1, with));
+            case Expr.Call c -> {
+                List<Expr> args = new ArrayList<>(c.args());
+                args.set(i, replace(args.get(i), path, depth + 1, with));
+                yield new Expr.Call(c.name(), args);
+            }
+            case Expr.Num n -> throw new IllegalStateException("a number has no operands");
+            case Expr.Decimal d -> throw new IllegalStateException("a number has no operands");
+            case Expr.Omega o -> throw new IllegalStateException("ω has no operands");
+            case Expr.Named n -> throw new IllegalStateException("a constant has no operands");
+            case Expr.Var v -> throw new IllegalStateException("a variable has no operands");
+        };
     }
 }

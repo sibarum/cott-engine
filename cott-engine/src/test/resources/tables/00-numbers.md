@@ -44,9 +44,6 @@ Lines the engine reads but does not evaluate yet, and lines it cannot read.
 
 | input | answer |
 |---|---|
-| 1 + 2 | refused: + is not in the engine yet |
-| 3 - 1 | refused: − is not in the engine yet |
-| -3 | refused: a sign − is not in the engine yet |
 | 2·3 | refused: × is not in the engine yet |
 | 2x | refused: × is not in the engine yet |
 | 1/0 | refused: / is not in the engine yet |

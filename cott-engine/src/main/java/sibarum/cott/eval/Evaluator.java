@@ -4,10 +4,13 @@ import sibarum.cott.notation.Expr;
 import sibarum.cott.notation.Printer;
 import sibarum.cott.value.Value;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Evaluates a closed expression over one number type. A literal is a number of the type; anything else is the
- * {@link Operation} its {@link Operations#node node} names, applied to its operands' values, or refused when that
- * operation has not been built.
+ * {@link Operation} its {@link Operations#node node} names, applied to its operands' values, innermost first and left
+ * to right. An operation that has not been built, or not over this number type, is refused.
  */
 public final class Evaluator<N> {
 
@@ -32,6 +35,17 @@ public final class Evaluator<N> {
 
     private Value<N> apply(Expr e, Operations.Node node) {
         Operation op = Operations.get(node.name()).orElseThrow(() -> Refusal.notYet(node.written()));
-        return op.apply(e, node.operands().stream().map(this::eval).toList(), cx);
+        if (!op.numberTypes().contains(cx.numberType()))
+            throw Refusal.notYet(node.written() + " over " + cx.numberType().label());
+        List<Value<N>> operands = new ArrayList<>();
+        for (int i = 0; i < node.operands().size(); i++) {
+            cx.enter(i);
+            try {
+                operands.add(eval(node.operands().get(i)));
+            } finally {
+                cx.leave();
+            }
+        }
+        return op.apply(e, operands, cx);
     }
 }
