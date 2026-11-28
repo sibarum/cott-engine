@@ -196,7 +196,7 @@ in these ways, each closed by the stage named:
 - `Analysis` has no `graph` (stages 6–7) and no `citations` (when question 1 is decided).
 - `Session.sample` comes with the graph (stage 6).
 - `Value` has only `Num`. `Pair` and `Algebra` come with division (stage 3).
-- `+`, `−` and the sign are registered over Integer only. Over Decimal and IEEE they are refused until stage 4.
+- `+`, `−`, the sign and `×` are registered over Integer only. Over Decimal and IEEE they are refused until stage 4.
 
 What stage 1 settled about the API:
 
@@ -207,13 +207,16 @@ What stage 1 settled about the API:
   The first form is the expression as the operations left it.
 - The Integer size limit counts the bits of the magnitude, so it is the same on both sides of zero.
 
+What stage 2 settled: a product written side by side is the same operation as `·`, and two numbers side by side
+(`2 3`) are refused by the parser, which used to read them as `2·3`.
+
 ### Stages
 
 | stage | adds | done when |
 |---|---|---|
 | 0 ✓ | skeleton: `Session`, `Answer`, `Analysis` of a bare integer, REPL, table-test harness | `7` answers with one form and one approximation |
 | 1 ✓ | `+`, `−`, unary `−` over Integer | its table passes |
-| 2 | `×`, juxtaposition | the same |
+| 2 ✓ | `×`, juxtaposition | the same |
 | 3 | `/`, including by `0`: unreduced pairs, lowest terms, projections, `ω` | the same; **the front ends move here** |
 | 4 | Decimal and IEEE carriers through stages 1–3 | the stage 1–3 tables pass in each carrier |
 | 5 | `^` with whole exponents | its table passes |

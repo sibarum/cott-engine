@@ -92,7 +92,7 @@ public final class Repl {
     }
 
     private static void help(PrintStream out) {
-        out.println("Type a number or a sum, as 7, 0.5 or 1 + 2 - -3. Operations are added one at a time; one not built yet is refused.");
+        out.println("Type a number, a sum or a product, as 7, 0.5, 1 + 2 - -3 or 2(1 + 2). Operations are added one at a time; one not built yet is refused.");
         out.println(":mode lists the modes, and :mode <key> changes one, as in :mode decimal.");
         out.println(":help shows this, :quit leaves.");
     }

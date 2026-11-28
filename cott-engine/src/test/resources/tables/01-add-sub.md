@@ -88,8 +88,7 @@ What stage 1 still refuses. The operands are evaluated first, so the first refus
 
 | input | answer |
 |---|---|
-| 2·3 + 1 | refused: × is not in the engine yet |
-| 1 + 2x | refused: × is not in the engine yet |
+| 1 + 2x | refused: 'x' is a variable |
 | 1 + x | refused: 'x' is a variable |
 | 0.5 + 1 | refused: a decimal is not an Integer |
 | 1 + ω | refused: ω is not in the engine yet |

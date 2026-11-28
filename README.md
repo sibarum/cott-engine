@@ -21,10 +21,10 @@ What is here now:
 - `sibarum.cott.session`: `Session`, the front door: one line in, one `Answer` out, never an exception.
 - `sibarum.cott.analysis`: `Analysis`, everything said about an expression, and `Rung`, how much of the value an
   answer keeps.
-- `sibarum.cott.eval`: the evaluator and the table of operations: so far `+`, `−` and a sign, over Integer.
+- `sibarum.cott.eval`: the evaluator and the table of operations: so far `+`, `−`, a sign and `×`, over Integer.
 - `sibarum.cott.repl`: the prompt.
 
-So far the engine adds and subtracts Integers, showing each step, and refuses everything else with a reason. Each stage's tests are
+So far the engine adds, subtracts and multiplies Integers, showing each step, and refuses everything else with a reason. Each stage's tests are
 Markdown tables in `cott-engine/src/test/resources/tables`, meant to be read.
 
 ```
@@ -34,8 +34,8 @@ Markdown tables in `cott-engine/src/test/resources/tables`, meant to be read.
     rung      exact
     add: 1 + 2 + 3 → 3 + 3
     add: 3 + 3 → 6
-> 2·3
-! × is not in the engine yet
+> 1/2
+! / is not in the engine yet
 ```
 
 `mvn -q compile exec:exec` from the repository's root runs the prompt, and `mvn test` runs the tests.

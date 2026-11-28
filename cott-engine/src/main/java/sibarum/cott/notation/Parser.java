@@ -282,9 +282,17 @@ public final class Parser {
             while (true) {
                 if (accept(Kind.TIMES)) left = new Expr.Mul(left, unary(), false);
                 else if (accept(Kind.DIVIDE)) left = new Expr.Div(left, unary());
-                else if (startsPrimary()) left = new Expr.Mul(left, power(), true);
-                else return left;
+                else if (startsPrimary()) {
+                    // 2 3 is not a product in common notation, though 2(3) and (2)3 are
+                    if (isNumber(peek()) && isNumber(ts.get(i - 1)))
+                        throw new SyntaxException("two numbers side by side; a product is written 2·3 or 2(3)", peek().pos());
+                    left = new Expr.Mul(left, power(), true);
+                } else return left;
             }
+        }
+
+        private static boolean isNumber(Token t) {
+            return t.kind() == Kind.NUMBER || t.kind() == Kind.DECIMAL;
         }
 
         Expr unary() {
