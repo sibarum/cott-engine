@@ -47,7 +47,7 @@ public final class Analyzer {
         Optional<Graph> graph = Optional.empty();
         if (value.isPresent()) {
             switch (value.get()) {
-                case Value.Num<N>(N n) -> approximations.add(new Approximation("decimal", level.write(n), level.approximate(n), level.imaginary(n), rung(level)));
+                case Value.Num<N>(N n) -> approximations.add(new Approximation("decimal", level.write(n), level.approximate(n), level.imaginary(n), rung(level, cx)));
                 case Value.Pair<N> pair -> {
                     name(pair, level).filter(name -> !Printer.print(name).equals(Printer.print(cx.current())))
                             .ifPresent(name -> forms.add(new Form("named", name, Rung.EXACT)));
@@ -74,12 +74,13 @@ public final class Analyzer {
             }
         }
         // every rung waits for the end: a Decimal knows only now whether it rounded
-        Rung rung = rung(level);
+        Rung rung = rung(level, cx);
         List<Form> ranked = forms.stream().map(f -> new Form(f.name(), f.math(), rung)).toList();
         return new Analysis(input, value.<Value<?>>map(v -> v), rung, ranked, projections, approximations, cx.steps(), graph);
     }
 
-    private static Rung rung(Level<?> level) {
+    private static Rung rung(Level<?> level, Context<?> cx) {
+        if (cx.wasApproximated()) return Rung.UP_TO_ERROR;
         return level.rounded() ? Rung.UP_TO_ERROR : Rung.EXACT;
     }
 
@@ -190,7 +191,9 @@ public final class Analyzer {
             case Expr.Sub s -> mentionsI(s.left(), defs, seen) || mentionsI(s.right(), defs, seen);
             case Expr.Mul m -> mentionsI(m.left(), defs, seen) || mentionsI(m.right(), defs, seen);
             case Expr.Div d -> mentionsI(d.left(), defs, seen) || mentionsI(d.right(), defs, seen);
-            case Expr.Pow p -> mentionsI(p.base(), defs, seen) || mentionsI(p.exponent(), defs, seen);
+            // e^t is a rotation, cos + i·sin
+            case Expr.Pow p -> (p.base() instanceof Expr.Named n && n.name().equals("e"))
+                    || mentionsI(p.base(), defs, seen) || mentionsI(p.exponent(), defs, seen);
             case Expr.Num n -> false;
             case Expr.Decimal d -> false;
             case Expr.Omega o -> false;

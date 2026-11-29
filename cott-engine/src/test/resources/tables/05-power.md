@@ -64,7 +64,7 @@ power touches zero.
 
 Where the Integer number type keeps only the value, as in stages 1 and 2. An Integer cannot tell `(-1)^2` from `1^2`,
 which is the case of keeping `(-1)(-1)` as `(-1)^2`. Keeping it is the invariant-tracking switch, which comes with
-zero-scale values (stage 9+), not a ruling made here.
+zero-scale values (stage 10+), not a ruling made here.
 
 | input | answer | steps |
 |---|---|---|

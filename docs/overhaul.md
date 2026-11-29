@@ -241,7 +241,7 @@ What stage 5 settled:
   included) and one that is not whole are refused. A Decimal exponent with a whole value, `2.0`, is taken.
 - Exponent zero follows `T.power`: `0^0` is `1`, and every pair to the `0` is `1/1`, `ω` and `0ω` included.
 - The Integer number type keeps only the value, so `(-1)^2` is `1`; keeping it is the invariant-tracking switch
-  (stage 9+), not a ruling.
+  (stage 10+), not a ruling.
 - An exponent too large to multiply out is refused before anything is computed, except for a base of `0`, `1` or
   `−1`. IEEE's power past the largest double is refused, as its other operations are.
 
@@ -254,7 +254,7 @@ What stage 6 settled:
 - With one free variable, the expression's polynomial is collected in the operations' own arithmetic, pairs never
   reduced, and shown as a second form, `polynomial`, where it is written differently. Collecting drops a term whose
   coefficient is zero, which is where it erases (`x − x`, `(x + 1)(x − 1)`, `1x`, `x^0`): the Integer's regime, the
-  invariant-tracking switch (stage 9+), not a ruling.
+  invariant-tracking switch (stage 10+), not a ruling.
 - The graph's coordinates are the formulas' pairs, unreduced: `x^2 − 1` has x-intercepts `-2/2, 2/2`. A root that is
   not whole is written with `√`, `(0 + √8)/2`, which is output only: `√` is not read or evaluated yet. Above degree 2,
   roots and extrema are found numerically, but a cubic's extremum `x` is exact. There is no graph for a quadratic with
@@ -288,6 +288,20 @@ What stage 8 settled:
 - An exponent with `i` in it is refused, and an expression with `i` and a free variable has no graph; a real
   polynomial's roots off the axis are not listed.
 
+What stage 9 settled:
+
+- `cos(t)` and `sin(t)` take `t` in the base's unit and are cott-lean's `cosTurn` and `sinTurn` over Integer and
+  Decimal (`Trig`, a port of `quarterSplit`, `dial`, `powWind` and `spinTurn`). The answer is the squared pair,
+  unreduced, `(q² − p²)/N` and `2pq/N`: exactly on the circle, exact at quarter turns, and otherwise up to error. The
+  descent stops once `N(L)·N(R)` passes `10^(2·digits + 2)`, before the answer's `N` would pass the size limit, or after
+  4096 steps. A turn's bottom is positive and at most 2000.
+- `e^t` is `(q² − p² + 2pqi)/N`, the ratio pair of a complex pair over `N`, so a line with `e^t` is evaluated over
+  the complex pairs.
+- `e = b` sets the base: `1` (whole turns, the default over Integer and Decimal), `-1` (half turns), `i` (quarter
+  turns), `0` and `ω` (no turn: `cos` refuses), `e` (radians: IEEE's default and IEEE's only). IEEE uses `StrictMath`.
+- `cos` and `sin` are built-in names and cannot be defined. `e` alone is refused. There is no certificate line for the
+  descent's depth and bracket, which 0.1 showed.
+
 ### Stages
 
 | stage | adds | done when |
@@ -301,7 +315,8 @@ What stage 8 settled:
 | 6 ✓ | variables, definitions, functions; `Graph` for polynomials | intercepts and extrema of quadratics are exact |
 | 7 ✓ | rational functions: asymptotes, blow-ups, holes | the same |
 | 8 ✓ | `i` | its table passes |
-| 9+ | trig in turns with `e = b`, then logarithms, then zero-scale values | one at a time, as before |
+| 9 ✓ | trig in turns with `e = b` | its table passes |
+| 10+ | logarithms, then zero-scale values | one at a time, as before |
 
 ---
 

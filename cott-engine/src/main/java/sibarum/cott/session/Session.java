@@ -4,6 +4,8 @@ import sibarum.cott.analysis.Analysis;
 import sibarum.cott.analysis.Analyzer;
 import sibarum.cott.analysis.Graph;
 import sibarum.cott.analysis.Sample;
+import sibarum.cott.eval.Base;
+import sibarum.cott.eval.Builtins;
 import sibarum.cott.eval.Context;
 import sibarum.cott.eval.Definitions;
 import sibarum.cott.eval.Evaluator;
@@ -42,6 +44,8 @@ public final class Session {
     private final Map<Modeset, Mode> modes = new EnumMap<>(Modeset.class);
     private final Map<String, Expr> values = new HashMap<>();
     private final Map<String, Statement.Define> functions = new HashMap<>();
+    /** The base e = b set; null for the number type's own. */
+    private Base base;
 
     public Session() {
         for (Modeset m : Modeset.values()) modes.put(m, m.initial());
@@ -72,9 +76,19 @@ public final class Session {
 
     public Answer enter(String line) {
         try {
-            return switch (new Parser(functions.keySet(), values.keySet()).statement(line)) {
+            Set<String> known = new HashSet<>(functions.keySet());
+            known.addAll(Builtins.NAMES);
+            return switch (new Parser(known, values.keySet()).statement(line)) {
                 case Statement.Expression e -> new Answer.Analyzed(Analyzer.analyze(e.expr(), numberType(),
                         numberType().level(sizeLimit()), definitions()));
+                case Statement.Assign a when a.name().equals("e") -> {
+                    base = Base.of(a.value());
+                    yield new Answer.Defined("e", List.of(), a.value());
+                }
+                case Statement.Assign a when Builtins.NAMES.contains(a.name()) ->
+                        refused("'" + a.name() + "' is built in, and cannot be defined");
+                case Statement.Define d when Builtins.NAMES.contains(d.name()) ->
+                        refused("'" + d.name() + "' is built in, and cannot be defined");
                 case Statement.Assign a -> {
                     if (dependsOn(a.name(), a.value(), Set.of(), new HashSet<>()))
                         yield refused(a.name() + " is defined in terms of itself");
@@ -138,7 +152,7 @@ public final class Session {
     }
 
     private Definitions definitions() {
-        return new Definitions(values, functions);
+        return new Definitions(values, functions, Optional.ofNullable(base));
     }
 
     /** Whether {@code e}, with {@code bound} names its own, reaches {@code name} through what is defined. */

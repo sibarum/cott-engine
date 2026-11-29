@@ -48,6 +48,12 @@ public final class DecimalLevel implements Level<BigDecimal> {
         return limited(new BigDecimal(n));
     }
 
+    /** Within the digits, so held without rounding; asking does not count as rounding. */
+    @Override
+    public boolean holds(BigInteger n) {
+        return new BigDecimal(n).precision() <= context.getPrecision();
+    }
+
     @Override
     public Optional<BigDecimal> ofDecimal(BigDecimal d) {
         return Optional.of(limited(d));

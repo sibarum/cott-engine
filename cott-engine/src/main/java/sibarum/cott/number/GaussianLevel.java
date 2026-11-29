@@ -54,6 +54,11 @@ public final class GaussianLevel<N> implements Level<GaussianLevel.C<N>> {
     }
 
     @Override
+    public boolean holds(BigInteger n) {
+        return base.holds(n);
+    }
+
+    @Override
     public Optional<C<N>> ofDecimal(BigDecimal d) {
         return base.ofDecimal(d).map(x -> new C<>(base.zero(), x));
     }

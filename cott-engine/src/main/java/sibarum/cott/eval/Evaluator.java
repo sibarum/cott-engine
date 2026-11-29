@@ -50,6 +50,7 @@ public final class Evaluator<N> {
                     N i = (N) g.i();
                     yield Optional.of(new Value.Num<>(i));
                 }
+                if (n.name().equals("e")) throw new Refusal("e is the base of e^t, set by e = b, and not a number by itself");
                 throw Refusal.notYet(n.name());
             }
             case Expr.Var v -> {
@@ -58,6 +59,11 @@ public final class Evaluator<N> {
                 cx.rewrite("substitute", definition);
                 yield eval(definition);
             }
+            case Expr.Call c when Builtins.NAMES.contains(c.name()) -> {
+                if (c.args().size() != 1) throw new Refusal(c.name() + " takes one turn");
+                yield builtin(c.name(), c.args().getFirst(), 0);
+            }
+            case Expr.Pow p when Trig.isExp(p) -> builtin("exp", p.exponent(), 1);
             case Expr.Call c -> {
                 Statement.Define f = cx.definitions().functions().get(c.name());
                 if (f == null) throw Refusal.notYet(c.name() + "(…)");
@@ -72,6 +78,21 @@ public final class Evaluator<N> {
             }
             default -> apply(e, Operations.node(e).orElseThrow());
         };
+    }
+
+    /** {@code cos(t)}, {@code sin(t)} or {@code e^t}: the turn, at operand {@code at}, then {@link Trig}. */
+    private Optional<Value<N>> builtin(String name, Expr operand, int at) {
+        Optional<Value<N>> turn;
+        cx.enter(at);
+        try {
+            turn = eval(operand);
+        } finally {
+            cx.leave();
+        }
+        if (turn.isEmpty()) return turn;
+        Value<N> value = Trig.apply(name, turn.get(), cx);
+        cx.rewrite(name, value);
+        return Optional.of(value);
     }
 
     private Optional<Value<N>> apply(Expr e, Operations.Node node) {

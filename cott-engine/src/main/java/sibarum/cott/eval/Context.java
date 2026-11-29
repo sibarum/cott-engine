@@ -86,6 +86,23 @@ public final class Context<N> {
         return definitions;
     }
 
+    /** The base {@code e = b} set, or the number type's own: radians for IEEE, whole turns otherwise. */
+    public Base base() {
+        return definitions.base().orElse(numberType == NumberType.IEEE ? Base.E : Base.ONE);
+    }
+
+    private boolean approximated;
+
+    /** Marks the answer as near its value, not at it: a turn the descent did not land on. */
+    void approximated() {
+        approximated = true;
+    }
+
+    /** Whether an operation answered with a value only near the one asked for. */
+    public boolean wasApproximated() {
+        return approximated;
+    }
+
     /** A value in the notation: a number as its number type writes it, and a pair as {@code p/q}. */
     public Expr written(Value<N> value) {
         return switch (value) {

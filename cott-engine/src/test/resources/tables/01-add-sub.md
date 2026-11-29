@@ -35,7 +35,7 @@ and nor does the `-3` that `-(1 + 2)` reaches. `--3 → 3` and `-0 → 0` do cha
 ## integer
 
 Where the Integer number type keeps only the value. An Integer has one zero and no record of how many signs it passed
-through, so these erase. Keeping them is the invariant-tracking switch, which comes with zero-scale values (stage 9+),
+through, so these erase. Keeping them is the invariant-tracking switch, which comes with zero-scale values (stage 10+),
 not a ruling made here.
 
 | input | answer | steps | rung |

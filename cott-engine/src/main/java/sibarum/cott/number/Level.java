@@ -21,6 +21,16 @@ public interface Level<V> {
 
     V ofInteger(BigInteger n);
 
+    /** Whether this level holds the whole number {@code n} exactly, within its size limit and without rounding. */
+    default boolean holds(BigInteger n) {
+        try {
+            ofInteger(n);
+            return true;
+        } catch (LimitExceeded tooLarge) {
+            return false;
+        }
+    }
+
     /** A decimal literal, or empty where this level does not take one. */
     Optional<V> ofDecimal(BigDecimal d);
 

@@ -79,7 +79,7 @@ Holes: `0/0` where the top and the bottom are both `0`.
 ## integer
 
 Where collecting erases a term that cancels, as in stage 6: `1/x - 1/(x + 1)` is `(1·(x + 1) - 1·x)/(x(x + 1))`, whose
-top collects to `1`. The Integer's regime, and the invariant-tracking switch (stage 9+), not a ruling.
+top collects to `1`. The Integer's regime, and the invariant-tracking switch (stage 10+), not a ruling.
 
 | input | forms | graph |
 |---|---|---|

@@ -29,7 +29,9 @@ So far the engine adds, subtracts, multiplies, divides (by zero included) and ra
 type, showing each step. It keeps definitions, `a = 3` and `f(x) = x^2 + 1`, leaves a free variable as written, and
 gives the graph of a polynomial or a quotient of polynomials in one variable: its intercepts, turning points and
 asymptotes, and where its value is a pair over 0, a blow-up (`1/x` at 0) or a hole (`x/x` at 0). `i` is the complex pair
-`q + pi`: `(1 + 2i)(3 + 4i)` is `-5 + 10i`, and a quotient with `i` stays a pair, `(3 + 4i)/(1 + 2i)`.
+`q + pi`: `(1 + 2i)(3 + 4i)` is `-5 + 10i`, and a quotient with `i` stays a pair, `(3 + 4i)/(1 + 2i)`. `cos`, `sin` and
+`e^t` count in turns by default (`e = 1`; `e = b` changes the unit) and answer with an exact point on the circle:
+`cos(1/4)` is `0/2`, and `cos(1/6)` is a pair within 16 digits of `1/2`.
 A quotient is an unreduced pair, `2/4`, shown with its name where it has one and its ray and ratio. Everything else is
 refused with a reason. Each stage's tests are Markdown tables in `cott-engine/src/test/resources/tables`, meant to be read.
 
