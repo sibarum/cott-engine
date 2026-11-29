@@ -81,6 +81,16 @@ public interface Level<V> {
     /** The nearest double, for drawing and for comparing at a glance. */
     double approximate(V a);
 
+    /** Whether the value is a number on the line, with no {@code i}; every value of a number type is. */
+    default boolean real(V a) {
+        return true;
+    }
+
+    /** The {@code i} part's nearest double; {@code 0} for a number type's own values. */
+    default double imaginary(V a) {
+        return 0;
+    }
+
     /**
      * Whether a value this level gave may not be the one written or computed: a Decimal past its limit, and every
      * double. An Integer is never rounded; past its limit it is refused.

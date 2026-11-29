@@ -40,11 +40,11 @@ other line is refused, with a reason, until the stage that builds it.
 ## default
 
 Lines the engine reads but does not evaluate yet, and lines it cannot read. A variable and a definition are answered
-since stage 6.
+since stage 6, and `i` since stage 8.
 
 | input | answer |
 |---|---|
-| i | refused: i is not in the engine yet |
+| i | i |
 | x | x |
 | x = 2 | defined: x = 2 |
 | f(x) = x | defined: f(x) = x |

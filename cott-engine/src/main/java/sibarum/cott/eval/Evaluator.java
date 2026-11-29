@@ -4,6 +4,7 @@ import sibarum.cott.notation.Expr;
 import sibarum.cott.notation.Printer;
 import sibarum.cott.notation.Statement;
 import sibarum.cott.notation.Substitution;
+import sibarum.cott.number.GaussianLevel;
 import sibarum.cott.value.Value;
 
 import java.util.ArrayList;
@@ -42,7 +43,15 @@ public final class Evaluator<N> {
                     throw Refusal.notYet("ω over " + cx.numberType().label());
                 yield Optional.of(new Value.Pair<>(cx.level().one(), cx.level().zero()));
             }
-            case Expr.Named n -> throw Refusal.notYet(n.name());
+            case Expr.Named n -> {
+                // i is C(1, 0), over the complex pairs a line with i in it is evaluated in
+                if (n.name().equals("i") && cx.level() instanceof GaussianLevel<?> g) {
+                    @SuppressWarnings("unchecked")
+                    N i = (N) g.i();
+                    yield Optional.of(new Value.Num<>(i));
+                }
+                throw Refusal.notYet(n.name());
+            }
             case Expr.Var v -> {
                 Expr definition = cx.definitions().values().get(v.name());
                 if (definition == null) yield Optional.empty();

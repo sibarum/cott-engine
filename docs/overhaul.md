@@ -197,8 +197,9 @@ in these ways, each closed by the stage named:
   asymptotes as the right side of `y = …`, blow-ups by `x`, and holes as `Hole(x, passes)`. `Session.sample` returns
   `Sample(x, y)` records.
 - `Answer.Defined` also carries the parameters, so `f(x) = x^2` can be written back.
-- `Value` has `Num` and `Pair(p, q)`, the ratio pair, with number coordinates. `Algebra`, and pairs with pair
-  coordinates, come when a second pair type is needed (`i`, stage 8+).
+- `Value` has `Num` and `Pair(p, q)`, the ratio pair. `i` is not a second `Value` type but a level, `GaussianLevel`,
+  whose numbers are complex pairs, so a ratio pair over it is `Q(C, C)`. `Algebra`, and pairs of any type in any
+  other, come with the form setting and the other constructions.
 
 What stage 1 settled about the API:
 
@@ -240,7 +241,7 @@ What stage 5 settled:
   included) and one that is not whole are refused. A Decimal exponent with a whole value, `2.0`, is taken.
 - Exponent zero follows `T.power`: `0^0` is `1`, and every pair to the `0` is `1/1`, `ω` and `0ω` included.
 - The Integer number type keeps only the value, so `(-1)^2` is `1`; keeping it is the invariant-tracking switch
-  (stage 8+), not a ruling.
+  (stage 9+), not a ruling.
 - An exponent too large to multiply out is refused before anything is computed, except for a base of `0`, `1` or
   `−1`. IEEE's power past the largest double is refused, as its other operations are.
 
@@ -253,7 +254,7 @@ What stage 6 settled:
 - With one free variable, the expression's polynomial is collected in the operations' own arithmetic, pairs never
   reduced, and shown as a second form, `polynomial`, where it is written differently. Collecting drops a term whose
   coefficient is zero, which is where it erases (`x − x`, `(x + 1)(x − 1)`, `1x`, `x^0`): the Integer's regime, the
-  invariant-tracking switch (stage 8+), not a ruling.
+  invariant-tracking switch (stage 9+), not a ruling.
 - The graph's coordinates are the formulas' pairs, unreduced: `x^2 − 1` has x-intercepts `-2/2, 2/2`. A root that is
   not whole is written with `√`, `(0 + √8)/2`, which is output only: `√` is not read or evaluated yet. Above degree 2,
   roots and extrema are found numerically, but a cubic's extremum `x` is exact. There is no graph for a quadratic with
@@ -274,6 +275,19 @@ What stage 7 settled:
   At an `x` written with `√` it is found in doubles, from that rounded `x`.
 - No graph yet for a quotient by a cubic or above, a bottom of `0`, or a coefficient over `0`.
 
+What stage 8 settled:
+
+- `i` is the complex pair `C(1, 0)`, `q + pi` (cott-lean's Gaussian reading), with the pair sum, the Gaussian product
+  and the ring's negative. A line with `i` in it, or in what it uses, is evaluated over the complex pairs
+  (`GaussianLevel`, over the number type), so every number in it is `C(0, n)`.
+- A complex value is written `q + pi`, and `C(0, n)` as `n`, so a value has one writing: `4i + 3` is `3 + 4i`, a step.
+- `/` is the ratio pair as before, with complex pairs inside: `Q(C, C)`, cott-lean's Complex Ratio, never worked out.
+  Its decimal is the complex number it divides out to. It has no ray or ratio, since a Gaussian common factor is fixed
+  only up to `±1, ±i`. The other nesting, the complex pair outside with ratio parts, is the form setting still to come.
+- `i·i = -1`, `i^4 = 1` and `(1 + 2i)(1 - 2i) = 5` keep only the value: the invariant-tracking switch, not a ruling.
+- An exponent with `i` in it is refused, and an expression with `i` and a free variable has no graph; a real
+  polynomial's roots off the axis are not listed.
+
 ### Stages
 
 | stage | adds | done when |
@@ -286,7 +300,8 @@ What stage 7 settled:
 | 5 ✓ | `^` with whole exponents | its table passes |
 | 6 ✓ | variables, definitions, functions; `Graph` for polynomials | intercepts and extrema of quadratics are exact |
 | 7 ✓ | rational functions: asymptotes, blow-ups, holes | the same |
-| 8+ | `i`, then trig in turns with `e = b`, then logarithms, then zero-scale values | one at a time, as before |
+| 8 ✓ | `i` | its table passes |
+| 9+ | trig in turns with `e = b`, then logarithms, then zero-scale values | one at a time, as before |
 
 ---
 

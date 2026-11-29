@@ -35,7 +35,7 @@ and nor does the `-3` that `-(1 + 2)` reaches. `--3 → 3` and `-0 → 0` do cha
 ## integer
 
 Where the Integer number type keeps only the value. An Integer has one zero and no record of how many signs it passed
-through, so these erase. Keeping them is the invariant-tracking switch, which comes with zero-scale values (stage 8+),
+through, so these erase. Keeping them is the invariant-tracking switch, which comes with zero-scale values (stage 9+),
 not a ruling made here.
 
 | input | answer | steps | rung |
@@ -69,13 +69,13 @@ where it is reached, even if a later operation would bring it back.
 ## default
 
 What stage 1 refused. The operands are evaluated first, so the first refusal reached is the one given. A variable is
-answered since stage 6, left as written.
+answered since stage 6, left as written, and `i` since stage 8.
 
 | input | answer |
 |---|---|
 | 1 + 2x | 1 + 2x |
 | 1 + x | 1 + x |
 | 0.5 + 1 | refused: a decimal is not an Integer |
-| 1 - i | refused: i is not in the engine yet |
+| 1 - i | 1 - i |
 | 1 + | refused: expression ends too soon |
 | 1 - - | refused: expression ends too soon |

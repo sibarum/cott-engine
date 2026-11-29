@@ -78,9 +78,9 @@ Sixteen digits. A result with more is rounded, and the answer says so.
 ## default
 
 Nothing that stages 1–3 build is refused over any number type now. What is left is refused the same way in each; a
-variable is answered since stage 6, left as written.
+variable is answered since stage 6, left as written, and `i` since stage 8.
 
 | input | answer |
 |---|---|
-| i | refused: i is not in the engine yet |
+| i | i |
 | x + 1 | x + 1 |

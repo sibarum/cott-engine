@@ -7,6 +7,7 @@ import sibarum.cott.eval.Polynomial;
 import sibarum.cott.notation.Expr;
 import sibarum.cott.notation.Printer;
 import sibarum.cott.notation.Substitution;
+import sibarum.cott.number.GaussianLevel;
 import sibarum.cott.number.Level;
 import sibarum.cott.number.NumberType;
 import sibarum.cott.value.Value;
@@ -14,6 +15,7 @@ import sibarum.cott.value.Value;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -34,6 +36,9 @@ public final class Analyzer {
      * expression's polynomial, where it is one, is a second form and gives the graph.
      */
     public static <N> Analysis analyze(Expr input, NumberType type, Level<N> level, Definitions definitions) {
+        // a line with i in it, or in what it uses, is evaluated over the complex pairs: every number in it is C(0, n)
+        if (!(level instanceof GaussianLevel<?>) && mentionsI(input, definitions, new HashSet<>()))
+            return analyze(input, type, new GaussianLevel<>(level), definitions);
         Context<N> cx = new Context<>(type, level, input, definitions);
         Optional<Value<N>> value = new Evaluator<>(cx).eval(input);
         List<Form> forms = new ArrayList<>(List.of(new Form("as written", cx.current(), Rung.EXACT)));
@@ -42,7 +47,7 @@ public final class Analyzer {
         Optional<Graph> graph = Optional.empty();
         if (value.isPresent()) {
             switch (value.get()) {
-                case Value.Num<N>(N n) -> approximations.add(new Approximation("decimal", level.write(n), level.approximate(n), 0, rung(level)));
+                case Value.Num<N>(N n) -> approximations.add(new Approximation("decimal", level.write(n), level.approximate(n), level.imaginary(n), rung(level)));
                 case Value.Pair<N> pair -> {
                     name(pair, level).filter(name -> !Printer.print(name).equals(Printer.print(cx.current())))
                             .ifPresent(name -> forms.add(new Form("named", name, Rung.EXACT)));
@@ -50,12 +55,12 @@ public final class Analyzer {
                         projections.add(new Projection("ray", cx.written(ray), Rung.QUOTIENT));
                         projections.add(new Projection("ratio", ratio(ray, cx, level), Rung.QUOTIENT));
                     });
-                    decimal(pair, level).ifPresent(approximations::add);
+                    (level instanceof GaussianLevel<?> g ? complexDecimal(pair, g) : decimal(pair, level)).ifPresent(approximations::add);
                 }
             }
         } else {
             Set<String> free = Substitution.free(cx.current());
-            if (free.size() == 1) {
+            if (free.size() == 1 && !(level instanceof GaussianLevel<?>)) {
                 String variable = free.iterator().next();
                 Optional<Polynomial.Collected<N>> collected = Polynomial.of(cx.current(), variable, level);
                 if (collected.isPresent()) {
@@ -80,7 +85,7 @@ public final class Analyzer {
 
     /** The pair's own name, where it has one: {@code ω = 1/0}, {@code -ω = -1/0}, {@code 0ω = 0/0}. */
     private static <N> Optional<Expr> name(Value.Pair<N> pair, Level<N> level) {
-        if (level.signum(pair.q()) != 0) return Optional.empty();
+        if (level.signum(pair.q()) != 0 || !level.real(pair.p())) return Optional.empty();
         BigDecimal p = level.exact(pair.p());
         if (p.signum() == 0) return Optional.of(new Expr.Mul(Expr.Num.of(0), new Expr.Omega(), true));
         if (p.compareTo(BigDecimal.ONE) == 0) return Optional.of(new Expr.Omega());
@@ -129,5 +134,66 @@ public final class Analyzer {
         }
         String text = d.signum() == 0 ? "0" : d.stripTrailingZeros().toPlainString();
         return Optional.of(new Approximation("decimal", text, d.doubleValue(), 0, rung));
+    }
+
+    /**
+     * A ratio pair of complex pairs as the complex number it divides out to, {@code a·conj(b)/|b|²}, each part exact
+     * where it ends within the level's digits, otherwise to them, and written as the value is, {@code 2.2 - 0.4i}. None
+     * over 0.
+     */
+    @SuppressWarnings("unchecked")
+    private static <M> Optional<Approximation> complexDecimal(Value.Pair<?> pair, GaussianLevel<M> g) {
+        Level<M> b = g.base();
+        GaussianLevel.C<M> top = (GaussianLevel.C<M>) pair.p(), bottom = (GaussianLevel.C<M>) pair.q();
+        BigDecimal ap = b.exact(top.p()), aq = b.exact(top.q()), bp = b.exact(bottom.p()), bq = b.exact(bottom.q());
+        BigDecimal norm = bq.multiply(bq).add(bp.multiply(bp));
+        if (norm.signum() == 0) return Optional.empty();
+        MathContext digits = new MathContext(g.digits());
+        boolean[] rounded = {false};
+        BigDecimal re = part(aq.multiply(bq).add(ap.multiply(bp)), norm, digits, rounded);
+        BigDecimal im = part(ap.multiply(bq).subtract(aq.multiply(bp)), norm, digits, rounded);
+        String reText = re.signum() == 0 ? "0" : re.stripTrailingZeros().toPlainString();
+        String text;
+        if (im.signum() == 0) text = reText;
+        else {
+            BigDecimal magnitude = im.abs().stripTrailingZeros();
+            String imText = (magnitude.compareTo(BigDecimal.ONE) == 0 ? "" : magnitude.toPlainString()) + "i";
+            text = re.signum() == 0 ? (im.signum() < 0 ? "-" : "") + imText : reText + (im.signum() < 0 ? " - " : " + ") + imText;
+        }
+        return Optional.of(new Approximation("decimal", text, re.doubleValue(), im.doubleValue(),
+                rounded[0] ? Rung.UP_TO_ERROR : Rung.EXACT));
+    }
+
+    private static BigDecimal part(BigDecimal top, BigDecimal bottom, MathContext digits, boolean[] rounded) {
+        try {
+            BigDecimal d = top.divide(bottom);
+            if (d.precision() <= digits.getPrecision()) return d;
+            rounded[0] = true;
+            return d.round(digits);
+        } catch (ArithmeticException endless) {
+            rounded[0] = true;
+            return top.divide(bottom, digits);
+        }
+    }
+
+    /** Whether {@code e} has {@code i} in it, or in a value or function it uses. */
+    private static boolean mentionsI(Expr e, Definitions defs, Set<String> seen) {
+        return switch (e) {
+            case Expr.Named n -> n.name().equals("i");
+            case Expr.Var v -> defs.values().containsKey(v.name()) && seen.add(v.name())
+                    && mentionsI(defs.values().get(v.name()), defs, seen);
+            case Expr.Call c -> c.args().stream().anyMatch(a -> mentionsI(a, defs, seen))
+                    || (defs.functions().containsKey(c.name()) && seen.add(c.name() + "()")
+                    && mentionsI(defs.functions().get(c.name()).body(), defs, seen));
+            case Expr.Neg n -> mentionsI(n.operand(), defs, seen);
+            case Expr.Add a -> mentionsI(a.left(), defs, seen) || mentionsI(a.right(), defs, seen);
+            case Expr.Sub s -> mentionsI(s.left(), defs, seen) || mentionsI(s.right(), defs, seen);
+            case Expr.Mul m -> mentionsI(m.left(), defs, seen) || mentionsI(m.right(), defs, seen);
+            case Expr.Div d -> mentionsI(d.left(), defs, seen) || mentionsI(d.right(), defs, seen);
+            case Expr.Pow p -> mentionsI(p.base(), defs, seen) || mentionsI(p.exponent(), defs, seen);
+            case Expr.Num n -> false;
+            case Expr.Decimal d -> false;
+            case Expr.Omega o -> false;
+        };
     }
 }

@@ -44,6 +44,7 @@ final class Power implements Operation {
     /** The exponent as a whole number, not negative; anything else is refused. */
     private static <N> BigInteger exponent(Value<N> e, Level<N> l) {
         if (!(e instanceof Value.Num<N>(N n))) throw Refusal.notYet("an exponent that is a pair");
+        if (!l.real(n)) throw Refusal.notYet("an exponent with i in it");
         BigDecimal exact = l.exact(n);
         if (exact.signum() < 0) throw Refusal.notYet("a negative exponent");
         try {
