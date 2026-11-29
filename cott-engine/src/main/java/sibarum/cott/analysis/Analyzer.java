@@ -57,12 +57,14 @@ public final class Analyzer {
             Set<String> free = Substitution.free(cx.current());
             if (free.size() == 1) {
                 String variable = free.iterator().next();
-                Optional<Polynomial<N>> polynomial = Polynomial.of(cx.current(), variable, level);
-                if (polynomial.isPresent()) {
-                    Expr collected = polynomial.get().written(variable, cx);
-                    if (!Printer.print(collected).equals(Printer.print(cx.current())))
-                        forms.add(new Form("polynomial", collected, Rung.EXACT));
-                    graph = polynomial.get().graph(variable, cx);
+                Optional<Polynomial.Collected<N>> collected = Polynomial.of(cx.current(), variable, level);
+                if (collected.isPresent()) {
+                    Polynomial.Collected<N> c = collected.get();
+                    Expr written = c.quotient() ? Polynomial.written(c.top(), c.bottom(), variable, cx) : c.top().written(variable, cx);
+                    if (!Printer.print(written).equals(Printer.print(cx.current())))
+                        forms.add(new Form(c.quotient() ? "rational" : "polynomial", written, Rung.EXACT));
+                    graph = c.quotient() ? Polynomial.graph(c.top(), c.bottom(), variable, cx.current(), cx)
+                            : c.top().graph(variable, cx);
                 }
             }
         }

@@ -93,13 +93,13 @@ the root of a quadratic and exact. These digits are to be checked when it is bui
 
 ## integer
 
-No graph: more than one free variable, or not a polynomial. A quotient by a variable, and a coefficient over 0, are stage 7.
+No graph: more than one free variable, or not a polynomial. A quotient by a variable has a graph since stage 7
+(`07-rational.md`); a coefficient over 0 still has none.
 A quadratic with a pair for a coefficient has no graph yet either, since its `√D` would be the root of a pair.
 
 | input | answer | graph |
 |---|---|---|
 | x + y | x + y | — |
-| 1/x | 1/x | — |
 | 2^x | 2^x | — |
 | x^x | x^x | — |
 | x^2/2 - 1 | x^2/2 - 1 | — |

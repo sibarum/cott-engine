@@ -193,8 +193,9 @@ format. A `## heading` names the modes, and each row is typed at a new session: 
 in these ways, each closed by the stage named:
 
 - `Analysis` has no `citations` (when question 1 is decided).
-- `Graph` is a record of x-intercepts, y-intercept and extrema over `Coordinate`s, not yet a sealed `Feature` set;
-  asymptotes, blow-ups and holes join it in stage 7. `Session.sample` returns `Sample(x, y)` records.
+- `Graph` is one record, not a sealed `Feature` set: x-intercepts, y-intercept and extrema over `Coordinate`s, the
+  asymptotes as the right side of `y = …`, blow-ups by `x`, and holes as `Hole(x, passes)`. `Session.sample` returns
+  `Sample(x, y)` records.
 - `Answer.Defined` also carries the parameters, so `f(x) = x^2` can be written back.
 - `Value` has `Num` and `Pair(p, q)`, the ratio pair, with number coordinates. `Algebra`, and pairs with pair
   coordinates, come when a second pair type is needed (`i`, stage 8+).
@@ -259,6 +260,20 @@ What stage 6 settled:
   a pair coefficient, a coefficient over 0, or what is not a polynomial (`1/x`, `2^x`).
 - IEEE keeps `-0` in coordinates too: `-b` for a `b` of `0` is `-0`.
 
+What stage 7 settled:
+
+- A quotient by an expression in the variable collects to a pair of polynomials, in the pair arithmetic `/` makes for
+  numbers, never reduced: `1/x + 1/x` is `2x/x^2`, shown as a `rational` form where it is written differently. A
+  quotient by a number stays a polynomial, its coefficients pairs, as in stage 6.
+- The graph's value at each `x` is the pair the expression gives there. A **blow-up** is where the bottom is `0` and
+  the top is not; a **hole** is where both are, the value `0/0`, beside the value the curve passes through (the first
+  pair of derivatives at that `x` not both `0`). So `1/x + 1/x` and `x/x^2` are holes that pass through a pair over
+  `0`, since the engine's own value there is `0/0`. Blow-ups are listed by `x` and not repeated as asymptotes; an
+  asymptote is the line far out (`y = 0`, the leading coefficients' pair, or a slanted line).
+- A `y` at a turn or at `x = 0` is the expression as written evaluated at that `x`, so `1/x` has `y`-intercept `1/0`.
+  At an `x` written with `√` it is found in doubles, from that rounded `x`.
+- No graph yet for a quotient by a cubic or above, a bottom of `0`, or a coefficient over `0`.
+
 ### Stages
 
 | stage | adds | done when |
@@ -270,7 +285,7 @@ What stage 6 settled:
 | 4 ✓ | Decimal and IEEE carriers through stages 1–3 | the stage 1–3 tables pass in each carrier |
 | 5 ✓ | `^` with whole exponents | its table passes |
 | 6 ✓ | variables, definitions, functions; `Graph` for polynomials | intercepts and extrema of quadratics are exact |
-| 7 | rational functions: asymptotes, blow-ups, holes | the same |
+| 7 ✓ | rational functions: asymptotes, blow-ups, holes | the same |
 | 8+ | `i`, then trig in turns with `e = b`, then logarithms, then zero-scale values | one at a time, as before |
 
 ---

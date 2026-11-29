@@ -48,37 +48,66 @@ public final class Polynomial<N> {
      * {@code e} as a polynomial in {@code variable}, or empty where it is not one. An exponent that is negative, a pair
      * or not whole is refused, as {@code ^} refuses it.
      */
-    public static <N> Optional<Polynomial<N>> of(Expr e, String variable, Level<N> l) {
+    public static <N> Optional<Collected<N>> of(Expr e, String variable, Level<N> l) {
         return Optional.ofNullable(collect(e, variable, l));
     }
 
-    private static <N> Polynomial<N> collect(Expr e, String v, Level<N> l) {
+    /**
+     * What an expression collects to: a polynomial, {@code bottom} null; or, once it is divided by an expression in the
+     * variable, a pair of polynomials {@code top/bottom}, in the pair arithmetic {@code /} makes for numbers.
+     */
+    public record Collected<N>(Polynomial<N> top, Polynomial<N> bottom) {
+
+        public boolean quotient() {
+            return bottom != null;
+        }
+
+        Polynomial<N> under() {
+            return bottom != null ? bottom : constant(new Value.Num<>(top.l.one()), top.l);
+        }
+    }
+
+    private static <N> Collected<N> poly(Polynomial<N> p) {
+        return new Collected<>(p, null);
+    }
+
+    private static <N> Collected<N> collect(Expr e, String v, Level<N> l) {
         return switch (e) {
-            case Expr.Num n -> constant(new Value.Num<>(l.ofInteger(n.value())), l);
-            case Expr.Decimal d -> l.ofDecimal(d.value()).map(x -> constant(new Value.Num<>(x), l)).orElse(null);
-            case Expr.Omega o -> constant(new Value.Pair<>(l.one(), l.zero()), l);
-            case Expr.Var x -> x.name().equals(v) ? new Polynomial<>(l, Map.of(1, new Value.Num<>(l.one()))) : null;
+            case Expr.Num n -> poly(constant(new Value.Num<>(l.ofInteger(n.value())), l));
+            case Expr.Decimal d -> l.ofDecimal(d.value()).map(x -> poly(constant(new Value.Num<>(x), l))).orElse(null);
+            case Expr.Omega o -> poly(constant(new Value.Pair<>(l.one(), l.zero()), l));
+            case Expr.Var x -> x.name().equals(v) ? poly(new Polynomial<>(l, Map.of(1, new Value.Num<>(l.one())))) : null;
             case Expr.Neg n -> {
-                Polynomial<N> p = collect(n.operand(), v, l);
-                yield p == null ? null : p.map(c -> neg(c, l));
+                Collected<N> c = collect(n.operand(), v, l);
+                yield c == null ? null : new Collected<>(c.top.map(k -> neg(k, l)), c.bottom);
             }
-            case Expr.Add a -> both(a.left(), a.right(), v, l, Polynomial::plus);
-            case Expr.Sub s -> both(s.left(), s.right(), v, l, Polynomial::minus);
-            case Expr.Mul m -> both(m.left(), m.right(), v, l, Polynomial::times);
-            case Expr.Div d -> {
-                Polynomial<N> p = collect(d.left(), v, l), q = collect(d.right(), v, l);
-                if (p == null || q == null || q.degree() > 0) yield null;
-                Value<N> by = q.coefficient(0);
-                yield p.map(c -> Ratios.divide(Ratios.pair(c, l), Ratios.pair(by, l), l));
-            }
+            case Expr.Add a -> both(a.left(), a.right(), v, l, (x, y) -> !x.quotient() && !y.quotient() ? poly(x.top.plus(y.top))
+                    : new Collected<>(x.top.times(y.under()).plus(y.top.times(x.under())), x.under().times(y.under())));
+            case Expr.Sub s -> both(s.left(), s.right(), v, l, (x, y) -> !x.quotient() && !y.quotient() ? poly(x.top.minus(y.top))
+                    : new Collected<>(x.top.times(y.under()).minus(y.top.times(x.under())), x.under().times(y.under())));
+            case Expr.Mul m -> both(m.left(), m.right(), v, l, (x, y) -> !x.quotient() && !y.quotient() ? poly(x.top.times(y.top))
+                    : new Collected<>(x.top.times(y.top), x.under().times(y.under())));
+            case Expr.Div d -> both(d.left(), d.right(), v, l, (x, y) -> {
+                if (!y.quotient() && y.top.degree() <= 0) {
+                    // by a number: each coefficient divided, as in stage 6
+                    Value<N> by = y.top.coefficient(0);
+                    return x.quotient() ? new Collected<>(x.top, x.bottom.map(k -> mul(k, by, l)))
+                            : poly(x.top.map(k -> div(k, by, l)));
+                }
+                return new Collected<>(x.top.times(y.under()), x.under().times(y.top));
+            });
             case Expr.Pow p -> {
-                Polynomial<N> base = collect(p.base(), v, l), exponent = collect(p.exponent(), v, l);
-                if (base == null || exponent == null || exponent.degree() > 0) yield null;
-                BigInteger n = whole(exponent.coefficient(0), l);
-                if (n.compareTo(BigInteger.valueOf(MAX_DEGREE)) > 0 || base.degree() * n.longValue() > MAX_DEGREE) yield null;
-                Polynomial<N> out = constant(new Value.Num<>(l.one()), l);
-                for (int k = 0; k < n.intValue(); k++) out = out.times(base);
-                yield out;
+                Collected<N> base = collect(p.base(), v, l), exponent = collect(p.exponent(), v, l);
+                if (base == null || exponent == null || exponent.quotient() || exponent.top.degree() > 0) yield null;
+                BigInteger n = whole(exponent.top.coefficient(0), l);
+                int degree = Math.max(base.top.degree(), base.bottom == null ? 0 : base.bottom.degree());
+                if (n.compareTo(BigInteger.valueOf(MAX_DEGREE)) > 0 || degree * n.longValue() > MAX_DEGREE) yield null;
+                Polynomial<N> top = constant(new Value.Num<>(l.one()), l), bottom = top;
+                for (int k = 0; k < n.intValue(); k++) {
+                    top = top.times(base.top);
+                    if (base.quotient()) bottom = bottom.times(base.bottom);
+                }
+                yield new Collected<>(top, base.quotient() ? bottom : null);
             }
             case Expr.Named x -> null;
             case Expr.Call c -> null;
@@ -86,11 +115,11 @@ public final class Polynomial<N> {
     }
 
     private interface Combine<N> {
-        Polynomial<N> apply(Polynomial<N> a, Polynomial<N> b);
+        Collected<N> apply(Collected<N> a, Collected<N> b);
     }
 
-    private static <N> Polynomial<N> both(Expr a, Expr b, String v, Level<N> l, Combine<N> op) {
-        Polynomial<N> p = collect(a, v, l), q = collect(b, v, l);
+    private static <N> Collected<N> both(Expr a, Expr b, String v, Level<N> l, Combine<N> op) {
+        Collected<N> p = collect(a, v, l), q = collect(b, v, l);
         return p == null || q == null ? null : op.apply(p, q);
     }
 
@@ -243,15 +272,33 @@ public final class Polynomial<N> {
         return Optional.of(new Graph(variable, false, roots, y, extrema));
     }
 
+    /**
+     * A root: where it is, and its value as a number or pair where it has one exactly (not for a root written with
+     * {@code √}, nor one found numerically). A double root of a quadratic is not {@code simple}.
+     */
+    private final class Root {
+        final Coordinate at;
+        final Value<N> value;
+        final boolean simple;
+
+        Root(Coordinate at, Value<N> value, boolean simple) {
+            this.at = at;
+            this.value = value;
+            this.simple = simple;
+        }
+    }
+
     /** A quadratic's discriminant and real roots, in order along the axis. */
     private final class Quadratic {
         final N discriminant;
+        final List<Root> found;
         final List<Coordinate> roots;
         final boolean simple;
 
-        Quadratic(N discriminant, List<Coordinate> roots, boolean simple) {
+        Quadratic(N discriminant, List<Root> found, boolean simple) {
             this.discriminant = discriminant;
-            this.roots = roots;
+            this.found = found;
+            this.roots = found.stream().map(r -> r.at).toList();
             this.simple = simple;
         }
 
@@ -264,25 +311,205 @@ public final class Polynomial<N> {
         N two = l.ofInteger(BigInteger.TWO), four = l.ofInteger(BigInteger.valueOf(4));
         N discriminant = l.sub(l.mul(b, b), l.mul(l.mul(four, a), c));
         N negB = l.neg(b), twoA = l.mul(two, a);
-        List<Coordinate> roots = new ArrayList<>();
+        List<Root> roots = new ArrayList<>();
         int sign = l.signum(discriminant);
-        if (sign == 0) roots.add(exact(new Value.Pair<>(negB, twoA), cx, rung));
+        if (sign == 0) roots.add(exactRoot(new Value.Pair<>(negB, twoA), cx, rung, false));
         if (sign > 0) {
             Optional<N> s = l.sqrtExact(discriminant);
             if (s.isPresent()) {
-                roots.add(exact(new Value.Pair<>(l.sub(negB, s.get()), twoA), cx, rung));
-                roots.add(exact(new Value.Pair<>(l.add(negB, s.get()), twoA), cx, rung));
+                roots.add(exactRoot(new Value.Pair<>(l.sub(negB, s.get()), twoA), cx, rung, true));
+                roots.add(exactRoot(new Value.Pair<>(l.add(negB, s.get()), twoA), cx, rung, true));
             } else {
                 Expr root = new Expr.Call("√", List.of(cx.written(discriminant)));
                 double r = Math.sqrt(l.approximate(discriminant)), nb = l.approximate(negB), ta = l.approximate(twoA);
-                roots.add(new Coordinate(Optional.of(new Expr.Div(new Expr.Sub(cx.written(negB), root), cx.written(twoA))),
-                        (nb - r) / ta, rung));
-                roots.add(new Coordinate(Optional.of(new Expr.Div(new Expr.Add(cx.written(negB), root), cx.written(twoA))),
-                        (nb + r) / ta, rung));
+                roots.add(new Root(new Coordinate(Optional.of(new Expr.Div(new Expr.Sub(cx.written(negB), root), cx.written(twoA))),
+                        (nb - r) / ta, rung), null, true));
+                roots.add(new Root(new Coordinate(Optional.of(new Expr.Div(new Expr.Add(cx.written(negB), root), cx.written(twoA))),
+                        (nb + r) / ta, rung), null, true));
             }
         }
-        roots.sort(Comparator.comparingDouble(Coordinate::approx));
+        roots.sort(Comparator.comparingDouble(r -> r.at.approx()));
         return new Quadratic(discriminant, roots, sign > 0);
+    }
+
+    private Root exactRoot(Value<N> v, Context<N> cx, Rung rung, boolean simple) {
+        return new Root(exact(v, cx, rung), v, simple);
+    }
+
+    /**
+     * The real roots, in order: a line's and a quadratic's exactly, above that numerically. Null where they are not
+     * found yet: a quadratic or above with a pair for a coefficient. None for the zero polynomial.
+     */
+    private List<Root> roots(Context<N> cx, Rung rung) {
+        int degree = degree();
+        if (degree <= 0) return List.of();
+        if (degree == 1)
+            return List.of(exactRoot(div(neg(coefficient(0), l), coefficient(1), l), cx, rung, true));
+        List<N> nums = new ArrayList<>();
+        for (int k = 0; k <= degree; k++) {
+            if (!(coefficient(k) instanceof Value.Num<N>(N x))) return null;
+            nums.add(x);
+        }
+        if (degree == 2) return quadratic(nums.get(2), nums.get(1), nums.get(0), cx, rung).found;
+        return realRoots(doubles()).stream().map(r -> new Root(numeric(r), null, true)).toList();
+    }
+
+    private double[] doubles() {
+        double[] d = new double[Math.max(degree(), 0) + 1];
+        terms.forEach((k, c) -> d[k] = approximate(c));
+        return d;
+    }
+
+    private double approximate(Value<N> v) {
+        return switch (v) {
+            case Value.Num<N>(N x) -> l.approximate(x);
+            case Value.Pair<N>(N p, N q) -> l.approximate(p) / l.approximate(q);
+        };
+    }
+
+    // ---- a quotient of polynomials ----
+
+    private static <N> Value<N> div(Value<N> a, Value<N> b, Level<N> l) {
+        return Ratios.divide(Ratios.pair(a, l), Ratios.pair(b, l), l);
+    }
+
+    /** The value at {@code x}, in the operations' arithmetic: the sum of each coefficient times {@code x} to its power. */
+    private Value<N> at(Value<N> x) {
+        Value<N> sum = null;
+        for (Map.Entry<Integer, Value<N>> t : terms.entrySet()) {
+            Value<N> term = t.getValue();
+            for (int k = 0; k < t.getKey(); k++) term = mul(term, x, l);
+            sum = sum == null ? term : add(sum, term, l);
+        }
+        return sum == null ? new Value.Num<>(l.zero()) : sum;
+    }
+
+    private Polynomial<N> derivative() {
+        Map<Integer, Value<N>> out = new TreeMap<>();
+        terms.forEach((k, c) -> {
+            if (k > 0) out.put(k - 1, mul(new Value.Num<>(l.ofInteger(BigInteger.valueOf(k))), c, l));
+        });
+        return new Polynomial<>(l, out);
+    }
+
+    /** What is left of this divided by {@code by}, the long way, in pair arithmetic. */
+    private Polynomial<N> remainder(Polynomial<N> by) {
+        Polynomial<N> r = this;
+        while (r.degree() >= by.degree() && r.degree() >= 0) {
+            int top = r.degree(), shift = top - by.degree();
+            Value<N> f = div(r.coefficient(top), by.coefficient(by.degree()), l);
+            Map<Integer, Value<N>> scaled = new TreeMap<>();
+            by.terms.forEach((k, c) -> scaled.put(k + shift, mul(f, c, l)));
+            TreeMap<Integer, Value<N>> next = new TreeMap<>(r.minus(new Polynomial<>(l, scaled)).terms);
+            next.remove(top); // cancelled exactly; dropped even if its pair is not written 0/q
+            r = new Polynomial<>(l, next);
+        }
+        return r;
+    }
+
+    private boolean anyOverZero() {
+        for (Value<N> c : terms.values())
+            if (c instanceof Value.Pair<N>(N p, N q) && l.signum(q) == 0) return true;
+        return false;
+    }
+
+    /** The quotient {@code top/bottom} written collected. */
+    public static <N> Expr written(Polynomial<N> top, Polynomial<N> bottom, String variable, Context<N> cx) {
+        return new Expr.Div(top.written(variable, cx), bottom.written(variable, cx));
+    }
+
+    /**
+     * The graph of {@code top/bottom}, the pair the expression {@code written} collects to; empty where the engine
+     * cannot find its features yet: a bottom of degree 3 or more, or 0, or a coefficient over 0.
+     */
+    public static <N> Optional<Graph> graph(Polynomial<N> top, Polynomial<N> bottom, String variable, Expr written,
+                                            Context<N> cx) {
+        Level<N> l = top.l;
+        Rung rung = l.rounded() ? Rung.UP_TO_ERROR : Rung.EXACT;
+        if (top.anyOverZero() || bottom.anyOverZero() || bottom.degree() < 0 || bottom.degree() >= 3) return Optional.empty();
+        List<Polynomial<N>.Root> bottomRoots = bottom.roots(cx, rung), topRoots = top.roots(cx, rung);
+        if (bottomRoots == null || topRoots == null) return Optional.empty();
+
+        List<Coordinate> blowUps = new ArrayList<>();
+        List<Graph.Hole> holes = new ArrayList<>();
+        for (Polynomial<N>.Root r : bottomRoots) {
+            if (r.value != null) {
+                if (!zero(top.at(r.value), l)) {
+                    blowUps.add(r.at);
+                    continue;
+                }
+                // the first derivatives of top and bottom, at r, that are not both 0
+                Polynomial<N> p = top, q = bottom;
+                Coordinate passes = null;
+                for (int k = 0; k <= top.degree() + bottom.degree() + 1 && passes == null; k++) {
+                    p = p.derivative();
+                    q = q.derivative();
+                    Value<N> a = p.at(r.value), b = q.at(r.value);
+                    if (!zero(a, l) || !zero(b, l)) passes = top.exact(div(a, b, l), cx, rung);
+                }
+                holes.add(new Graph.Hole(r.at, passes));
+            } else if (top.remainder(bottom).degree() < 0) {
+                // a root written with √: the bottom is a quadratic, so the top is 0 at both its roots or at neither
+                double x = r.at.approx();
+                holes.add(new Graph.Hole(r.at, numeric(horner(top.derivative().doubles(), x) / horner(bottom.derivative().doubles(), x))));
+            } else {
+                blowUps.add(r.at);
+            }
+        }
+
+        List<Coordinate> xIntercepts = new ArrayList<>();
+        for (Polynomial<N>.Root r : topRoots)
+            if (!(r.value != null ? zero(bottom.at(r.value), l) : near(r.at.approx(), bottomRoots))) xIntercepts.add(r.at);
+
+        Optional<Coordinate> y = Optional.ofNullable(evaluated(written, variable, new Value.Num<>(l.zero()), cx, rung));
+
+        List<Expr> asymptotes = new ArrayList<>();
+        int m = top.degree(), n = bottom.degree();
+        if (m < n) asymptotes.add(cx.written(new Value.Num<>(l.zero())));
+        else if (m == n) asymptotes.add(cx.written(div(top.coefficient(m), bottom.coefficient(n), l)));
+        else if (m == n + 1) {
+            Value<N> slope = div(top.coefficient(m), bottom.coefficient(n), l);
+            Value<N> at0 = div(sub(top.coefficient(m - 1), mul(slope, bottom.coefficient(n - 1), l), l), bottom.coefficient(n), l);
+            asymptotes.add(new Polynomial<>(l, Map.of(1, slope, 0, at0)).written(variable, cx));
+        }
+
+        Polynomial<N> slope = top.derivative().times(bottom).minus(top.times(bottom.derivative()));
+        List<Polynomial<N>.Root> turns = slope.roots(cx, rung);
+        if (turns == null) turns = realRoots(slope.doubles()).stream().map(r -> slope.new Root(numeric(r), null, true)).toList();
+        double[] curve = slope.derivative().doubles();
+        List<Extremum> extrema = new ArrayList<>();
+        for (Polynomial<N>.Root r : turns) {
+            if (!r.simple || near(r.at.approx(), bottomRoots)) continue;
+            double s = horner(curve, r.at.approx());
+            if (s == 0) continue;
+            Coordinate at = r.value == null ? null : evaluated(written, variable, r.value, cx, rung);
+            if (at == null) at = numeric(horner(top.doubles(), r.at.approx()) / horner(bottom.doubles(), r.at.approx()));
+            extrema.add(new Extremum(s > 0 ? Extremum.Kind.MIN : Extremum.Kind.MAX, r.at, at));
+        }
+        return Optional.of(new Graph(variable, top.degree() < 0, xIntercepts, y, extrema, asymptotes, blowUps, holes));
+    }
+
+    private static <N> boolean near(double x, List<Polynomial<N>.Root> roots) {
+        for (Polynomial<N>.Root r : roots)
+            if (Math.abs(r.at.approx() - x) <= 1e-9 * Math.max(1, Math.abs(x))) return true;
+        return false;
+    }
+
+    /** The expression as written, its variable bound to {@code x}, evaluated; null where that is refused. */
+    private static <N> Coordinate evaluated(Expr written, String variable, Value<N> x, Context<N> cx, Rung rung) {
+        Expr bound = sibarum.cott.notation.Substitution.bind(written, Map.of(variable, cx.written(x)));
+        try {
+            Optional<Value<N>> v = new Evaluator<>(new Context<>(cx.numberType(), cx.level(), bound)).eval(bound);
+            if (v.isEmpty()) return null;
+            Value<N> value = v.get();
+            double approx = switch (value) {
+                case Value.Num<N>(N a) -> cx.level().approximate(a);
+                case Value.Pair<N>(N p, N q) -> cx.level().approximate(p) / cx.level().approximate(q);
+            };
+            return new Coordinate(Optional.of(cx.written(value)), approx, rung);
+        } catch (Refusal | sibarum.cott.number.LimitExceeded refused) {
+            return null;
+        }
     }
 
     private Coordinate exact(Value<N> v, Context<N> cx, Rung rung) {

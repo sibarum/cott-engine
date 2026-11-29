@@ -32,6 +32,13 @@ class SessionTest {
     }
 
     @Test
+    void aBlowUpIsNotANumber() {
+        Session s = new Session();
+        List<Sample> points = s.sample(analysis(s, "1/x"), -1, 1, 3);
+        assertEquals(List.of(new Sample(-1, -1), new Sample(0, Double.NaN), new Sample(1, 1)), points);
+    }
+
+    @Test
     void noGraphNoSamples() {
         Session s = new Session();
         assertThrows(IllegalArgumentException.class, () -> s.sample(analysis(s, "x + y"), 0, 1, 2));
