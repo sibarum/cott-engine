@@ -94,7 +94,7 @@ No graph yet.
 | 1/(x^3 - x) | 1/(x^3 - x) | — |
 | (x + y)/x | (x + y)/x | — |
 | x/0 + 1 | x/0 + 1 | — |
-| 1/x^-1 | refused: a negative exponent is not in the engine yet | |
+| 1/x^-1 | 1/x^-1 | |
 
 ## ieee64
 

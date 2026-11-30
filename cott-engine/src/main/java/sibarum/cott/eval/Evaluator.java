@@ -16,7 +16,8 @@ import java.util.Optional;
 /**
  * Evaluates an expression over one number type. A literal is a number of the type; anything else is the
  * {@link Operation} its {@link Operations#node node} names, applied to its operands' values, innermost first and left
- * to right. An operation that has not been built, or not over this number type, is refused.
+ * to right. An operation that has not been built, or not over this number type, or that has no rule for its operands, is left as
+ * written: the line then has no value, and every other part of it is still worked out.
  *
  * <p>A defined value or function is put in where it is used, a step, and then evaluated there. A name that is not
  * defined is a free variable: it has no value, and nothing that holds it is applied, so it is left as written while
@@ -40,7 +41,7 @@ public final class Evaluator<N> {
             // ω is the pair 1/0 (Lean's T(1,0)), over the number types / is built in
             case Expr.Omega o -> {
                 if (!Operations.get("/").orElseThrow().numberTypes().contains(cx.numberType()))
-                    throw Refusal.notYet("ω over " + cx.numberType().label());
+                    yield Optional.empty();
                 yield Optional.of(new Value.Pair<>(cx.level().one(), cx.level().zero()));
             }
             // _n is the pair n/-1, a literal as n is: no step
@@ -59,7 +60,7 @@ public final class Evaluator<N> {
                 }
                 // pi and e are kept as written: no value, as a free variable has none
                 if (n.name().equals("pi") || n.name().equals("e")) yield Optional.empty();
-                throw Refusal.notYet(n.name());
+                yield Optional.empty();
             }
             case Expr.Var v -> {
                 Expr definition = cx.definitions().values().get(v.name());
@@ -78,14 +79,19 @@ public final class Evaluator<N> {
             case Expr.Call c when c.name().equals("log") || c.name().equals("ln") -> {
                 if (c.args().size() != 1)
                     throw new Refusal(c.name() + " takes one argument; a base is written log_b(z)");
-                yield log(c.args().getFirst(), 0, Logs.units(cx.base(), cx));
+                Optional<Value.Log<N>> units = attempt(() -> Logs.units(cx.base(), cx));
+                yield units.isEmpty() ? arguments(c) : log(c.args().getFirst(), 0, units.get());
             }
             case Expr.Call c when c.name().equals(Builtins.LOG_BASE) -> {
                 Expr b = c.args().get(0);
                 // log_e is log: e is the base e = b set
                 Optional<Base> named = Base.named(b).map(n -> n == Base.E ? cx.base() : n);
                 Value.Log<N> units;
-                if (named.isPresent()) units = Logs.units(named.get(), cx);
+                if (named.isPresent()) {
+                    Optional<Value.Log<N>> of = attempt(() -> Logs.units(named.get(), cx));
+                    if (of.isEmpty()) yield arguments(c);
+                    units = of.get();
+                }
                 else {
                     Optional<Value<N>> base;
                     cx.enter(0);
@@ -101,11 +107,11 @@ public final class Evaluator<N> {
                 }
                 yield log(c.args().get(1), 1, units);
             }
-            case Expr.Call c when Builtins.NAMES.contains(c.name()) -> throw Refusal.notYet(c.name() + "(…)");
+            case Expr.Call c when Builtins.NAMES.contains(c.name()) -> arguments(c);
             case Expr.Pow p when Trig.isExp(p) -> builtin("exp", p.exponent(), 1);
             case Expr.Call c -> {
                 Statement.Define f = cx.definitions().functions().get(c.name());
-                if (f == null) throw Refusal.notYet(c.name() + "(…)");
+                if (f == null) yield arguments(c);
                 if (f.params().size() != c.args().size())
                     throw new Refusal(c.name() + " takes " + f.params().size()
                             + (f.params().size() == 1 ? " argument" : " arguments"));
@@ -170,9 +176,7 @@ public final class Evaluator<N> {
     }
 
     private Optional<Value<N>> apply(Expr e, Operations.Node node) {
-        Operation op = Operations.get(node.name()).orElseThrow(() -> Refusal.notYet(node.written()));
-        if (!op.numberTypes().contains(cx.numberType()))
-            throw Refusal.notYet(node.written() + " over " + cx.numberType().label());
+        Optional<Operation> op = Operations.get(node.name()).filter(o -> o.numberTypes().contains(cx.numberType()));
         List<Value<N>> operands = new ArrayList<>();
         boolean free = false;
         for (int i = 0; i < node.operands().size(); i++) {
@@ -185,7 +189,23 @@ public final class Evaluator<N> {
                 cx.leave();
             }
         }
-        return free ? Optional.empty() : attempt(() -> op.apply(e, operands, cx));
+        return free || op.isEmpty() ? Optional.empty() : attempt(() -> op.get().apply(e, operands, cx));
+    }
+
+    /**
+     * A call with no rule, as {@code tan(1 + 1)}: its arguments are worked out, each in place, and the call is left as
+     * written.
+     */
+    private Optional<Value<N>> arguments(Expr.Call c) {
+        for (int i = 0; i < c.args().size(); i++) {
+            cx.enter(i);
+            try {
+                eval(c.args().get(i));
+            } finally {
+                cx.leave();
+            }
+        }
+        return Optional.empty();
     }
 
     /** An operation's value, or empty where it has no rule for its operands and is left as written. */

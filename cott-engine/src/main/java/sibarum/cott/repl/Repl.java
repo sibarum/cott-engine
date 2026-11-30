@@ -102,7 +102,7 @@ public final class Repl {
     }
 
     private static void help(PrintStream out) {
-        out.println("Type a number or an expression in + − × / ^, as 7, 1 + 2 - -3, 2(1 + 2), 2/4, 1/0, 2^3 or (1 + 2i)(3 + 4i). Operations are added one at a time; one not built yet is refused.");
+        out.println("Type a number or an expression in + − × / ^, as 7, 1 + 2 - -3, 2(1 + 2), 2/4, 1/0, 2^3 or (1 + 2i)(3 + 4i). Operations are added one at a time; one with no rule yet is left as written.");
         out.println("cos(t), sin(t) and e^t count t in turns, as cos(1/6); e = -1 or e = i counts in half or quarter turns.");
         out.println("Define a value or a function, as a = 3 or f(x) = x^2 - 1, and use it, as f(2). An expression in one variable, as x^2 - 1 or 1/(x - 1), has a graph.");
         out.println(":mode lists the modes, and :mode <key> changes one, as in :mode decimal.");

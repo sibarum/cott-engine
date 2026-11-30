@@ -112,8 +112,8 @@ final class Trig {
         Level<N> l = cx.level();
         Base base = cx.base();
         if (cx.numberType() == NumberType.IEEE) return doubles(name, t, base, cx);
-        if (base == Base.E) throw new Refusal("radians need π; IEEE 64-bit counts in them (e = e)");
-        BigInteger perTurn = base.perTurn().orElseThrow(() -> new Refusal("e = " + base.written() + " has no turn"));
+        if (base == Base.E) throw new Unevaluated();
+        BigInteger perTurn = base.perTurn().orElseThrow(Unevaluated::new);
         BigInteger[] turn = turn(t, l);
         BigInteger a = turn[0], b = turn[1].multiply(perTurn);
         if (b.compareTo(BigInteger.valueOf(MAX_BOTTOM)) > 0)
@@ -141,17 +141,17 @@ final class Trig {
     private static <N> BigInteger[] turn(Value<N> t, Level<N> l) {
         return switch (t) {
             case Value.Num<N>(N n) -> {
-                if (!l.real(n)) throw new Refusal("a turn with i in it is not in the engine yet");
+                if (!l.real(n)) throw new Unevaluated();
                 yield fraction(l.exact(n));
             }
-            case Value.Log<N> x -> throw Refusal.notYet("a turn that is a logarithm");
+            case Value.Log<N> x -> throw new Unevaluated();
             case Value.ZeroOrder<N> z -> throw new Unevaluated();
             case Value.Pair<N>(N p, N q) -> {
-                if (!l.real(p) || !l.real(q)) throw new Refusal("a turn with i in it is not in the engine yet");
+                if (!l.real(p) || !l.real(q)) throw new Unevaluated();
                 BigInteger[] top = fraction(l.exact(p)), bottom = fraction(l.exact(q));
                 BigInteger b = top[1].multiply(bottom[0]);
-                if (b.signum() == 0) throw new Refusal("a turn over 0 is not a turn");
-                if (b.signum() < 0) throw new Refusal("cos and sin take a turn a/b with b > 0, as cott-lean's do");
+                if (b.signum() == 0) throw new Unevaluated();
+                if (b.signum() < 0) throw new Unevaluated();
                 yield new BigInteger[]{top[0].multiply(bottom[1]), b};
             }
         };
@@ -168,14 +168,14 @@ final class Trig {
         Level<N> l = cx.level();
         double x = switch (t) {
             case Value.Num<N>(N n) -> {
-                if (!l.real(n)) throw new Refusal("a turn with i in it is not in the engine yet");
+                if (!l.real(n)) throw new Unevaluated();
                 yield l.approximate(n);
             }
-            case Value.Log<N> log -> throw Refusal.notYet("a turn that is a logarithm");
+            case Value.Log<N> log -> throw new Unevaluated();
             case Value.ZeroOrder<N> z -> throw new Unevaluated();
             case Value.Pair<N>(N p, N q) -> {
-                if (!l.real(p) || !l.real(q)) throw new Refusal("a turn with i in it is not in the engine yet");
-                if (l.approximate(q) == 0) throw new Refusal("a turn over 0 is not a turn");
+                if (!l.real(p) || !l.real(q)) throw new Unevaluated();
+                if (l.approximate(q) == 0) throw new Unevaluated();
                 yield l.approximate(p) / l.approximate(q);
             }
         };
@@ -183,7 +183,7 @@ final class Trig {
         double radians;
         if (base == Base.E) radians = x;
         else radians = 2 * Math.PI * x / base.perTurn()
-                .orElseThrow(() -> new Refusal("e = " + base.written() + " has no turn")).doubleValue();
+                .orElseThrow(Unevaluated::new).doubleValue();
         double cos = StrictMath.cos(radians), sin = StrictMath.sin(radians);
         return switch (name) {
             case "cos" -> new Value.Num<>(number(cos, l));

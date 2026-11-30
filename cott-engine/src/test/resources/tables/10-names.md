@@ -15,10 +15,10 @@ collected into `e^2`, which would read back as one. None of the named values can
 
 **Built-in functions are keywords.** `tan`, `atan2`, `sinh`, `arctan`, `floor` and the rest of the list in
 `Builtins` are calls wherever they are written, and cannot be defined, so `tan(x)` is never `t·a·n·(x)`. Only `cos`
-and `sin` (stage 9) and `sqrt` are evaluated; the others are read and refused.
+and `sin` (stage 9) and `sqrt` are evaluated; the others are read and left as written.
 
-**`sqrt(a)` is `a^(1/2)`**, the same operation written another way. It is kept as written, and refused, or not,
-exactly as `a^(1/2)` is. A pair exponent is not in the engine yet, so both are refused for now.
+**`sqrt(a)` is `a^(1/2)`**, the same operation written another way. It is kept as written, and evaluated, or not,
+exactly as `a^(1/2)` is. A pair exponent has no rule yet except on `0` and `ω` (stage 12), so both are left as written.
 
 ## integer
 
@@ -40,7 +40,7 @@ exactly as `a^(1/2)` is. A pair exponent is not in the engine yet, so both are r
 
 ## integer
 
-Refused.
+Refused, or, where there is no rule yet, left as written: such a line has no value.
 
 | input | answer |
 |---|---|
@@ -101,15 +101,15 @@ Named values cannot be defined.
 
 ## integer
 
-Built-in names: read as calls, refused where they are not evaluated, and never defined.
+Built-in names: read as calls, left as written where they are not evaluated, and never defined.
 
 | input | answer |
 |---|---|
-| tan(1/8) | refused: tan(…) is not in the engine yet |
-| atan2(1, 2) | refused: atan2(…) is not in the engine yet |
-| sinh(0) | refused: sinh(…) is not in the engine yet |
-| arctan(1) | refused: arctan(…) is not in the engine yet |
-| floor(5/2) | refused: floor(…) is not in the engine yet |
+| tan(1/8) | tan(1/8) |
+| atan2(1, 2) | atan2(1, 2) |
+| sinh(0) | sinh(0) |
+| arctan(1) | arctan(1) |
+| floor(5/2) | floor(5/2) |
 | tan | refused: function 'tan' needs its arguments |
 | tan = 2 | refused: 'tan' is built in |
 | floor(x) = x | refused: 'floor' is built in |
@@ -120,11 +120,11 @@ Built-in names: read as calls, refused where they are not evaluated, and never d
 
 | input | answer | graph |
 |---|---|---|
-| sqrt(4) | refused: an exponent that is a pair is not in the engine yet | |
-| 4^(1/2) | refused: an exponent that is a pair is not in the engine yet | |
+| sqrt(4) | sqrt(4) | |
+| 4^(1/2) | 4^(1/2) | |
 | sqrt(4, 2) | refused: sqrt takes one argument | |
 | sqrt(x) | sqrt(x) | — |
-| sqrt(1 + 3)x | refused: an exponent that is a pair | |
+| sqrt(1 + 3)x | sqrt(4)x | |
 
 ## integer
 

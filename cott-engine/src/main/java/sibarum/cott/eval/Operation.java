@@ -9,7 +9,7 @@ import java.util.Set;
 
 /**
  * One operation of the engine, as {@code +}: one class, registered in {@link Operations}, with its own table of
- * tests. Anything not registered is refused, and so is a registered one over a number type it is not tested in.
+ * tests. Anything not registered is left as written, and so is a registered one over a number type it is not tested in.
  */
 public interface Operation {
 

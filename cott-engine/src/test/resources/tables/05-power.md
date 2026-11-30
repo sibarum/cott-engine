@@ -8,7 +8,8 @@
 ```
 
 `T.power` takes natural exponents only, and its comment says the engine refuses a negative one rather than reduce. So
-a negative exponent is refused, and so is an exponent that is a pair or not whole. `^` groups to the right, so `2^3^2`
+a negative exponent has no rule, nor has an exponent that is a pair or not whole, and the power is left as written
+(from stage 12; before it they were refused). `^` groups to the right, so `2^3^2`
 is `2^9`, and a sign in front is outside it, so `-2^2` is `-4`.
 
 ## integer
@@ -77,16 +78,16 @@ zero-scale values (stage 11+), not a ruling made here.
 
 ## integer
 
-Refused.
+Refused, or, where there is no rule yet, left as written: such a line has no value.
 
 | input | answer |
 |---|---|
-| 2^-1 | refused: a negative exponent is not in the engine yet |
-| 2^(1 - 2) | refused: a negative exponent is not in the engine yet |
-| 0^-1 | refused: a negative exponent is not in the engine yet |
-| 2^(1/2) | refused: an exponent that is a pair is not in the engine yet |
-| 2^(4/2) | refused: an exponent that is a pair is not in the engine yet |
-| 2^ω | refused: an exponent that is a pair is not in the engine yet |
+| 2^-1 | 2^-1 |
+| 2^(1 - 2) | 2^-1 |
+| 0^-1 | 0^-1 |
+| 2^(1/2) | 2^(1/2) |
+| 2^(4/2) | 2^(4/2) |
+| 2^ω | 2^ω |
 | 2^0.5 | refused: a decimal is not an Integer |
 
 ## integer small
@@ -119,8 +120,8 @@ A Decimal exponent is taken when its value is whole, as `2.0`.
 | 0.1^3 | 0.001 | | power: 0.1^3 → 0.001 | exact |
 | 2^2.0 | 4 | | power: 2^2.0 → 4 | exact |
 | (0.5/2)^2 | 0.25/4 | decimal: 0.0625 | power: (0.5/2)^2 → 0.25/4 | exact |
-| 2^0.5 | refused: an exponent that is not whole is not in the engine yet | | | |
-| 2^-1 | refused: a negative exponent is not in the engine yet | | | |
+| 2^0.5 | 2^0.5 | | | |
+| 2^-1 | 2^-1 | | | |
 
 ## decimal small
 
@@ -136,11 +137,11 @@ A Decimal exponent is taken when its value is whole, as `2.0`.
 | 0.1^2 | 0.010000000000000002 | | power: 0.1^2 → 0.010000000000000002 | up to error |
 | (1/2)^2 | 1/4 | decimal: 0.25 | power: (1/2)^2 → 1/4 | up to error |
 | 2^1024 | refused: past the largest double | | | |
-| 2^0.5 | refused: an exponent that is not whole is not in the engine yet | | | |
+| 2^0.5 | 2^0.5 | | | |
 
 ## default
 
 | input | answer |
 |---|---|
 | 2^ | refused: expression ends too soon |
-| 2^i | refused: an exponent with i in it is not in the engine yet |
+| 2^i | 2^i |

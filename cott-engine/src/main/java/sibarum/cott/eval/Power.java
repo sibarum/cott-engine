@@ -43,7 +43,7 @@ final class Power implements Operation {
         Value<N> power = switch (operands.get(0)) {
             case Value.Num<N>(N a) -> new Value.Num<>(raise(a, n, l));
             case Value.Pair<N>(N p, N q) -> new Value.Pair<>(raise(p, n, l), raise(q, n, l));
-            case Value.Log<N> x -> throw Refusal.notYet("a logarithm to a power, a product of logarithms,");
+            case Value.Log<N> x -> throw new Unevaluated();
             case Value.ZeroOrder<N> z -> throw new IllegalStateException("a zero order's power is Zeros'");
         };
         cx.rewrite("power", power);
@@ -52,14 +52,14 @@ final class Power implements Operation {
 
     /** The exponent as a whole number, not negative; anything else is refused. */
     private static <N> BigInteger exponent(Value<N> e, Level<N> l) {
-        if (!(e instanceof Value.Num<N>(N n))) throw Refusal.notYet("an exponent that is a pair");
-        if (!l.real(n)) throw Refusal.notYet("an exponent with i in it");
+        if (!(e instanceof Value.Num<N>(N n))) throw new Unevaluated();
+        if (!l.real(n)) throw new Unevaluated();
         BigDecimal exact = l.exact(n);
-        if (exact.signum() < 0) throw Refusal.notYet("a negative exponent");
+        if (exact.signum() < 0) throw new Unevaluated();
         try {
             return exact.toBigIntegerExact();
         } catch (ArithmeticException notWhole) {
-            throw Refusal.notYet("an exponent that is not whole");
+            throw new Unevaluated();
         }
     }
 

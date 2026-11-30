@@ -54,7 +54,7 @@ public final class Logs {
             case OMEGA -> new Value.Log<>(Coordinate.of(1, 0), Coordinate.of(0, 0));
             case E -> {
                 if (cx.numberType() != NumberType.IEEE)
-                    throw new Refusal("radians need π; IEEE 64-bit counts in them (e = e)");
+                    throw new Unevaluated();
                 yield new Value.Log<>(Coordinate.of(2, 1),
                         new Coordinate(LogTerm.constant(1), LogTerm.atom(new Atom.Pi()).times(Rational.of(2, 1))));
             }
@@ -66,7 +66,7 @@ public final class Logs {
         return switch (z) {
             case Value.Num<N>(N n) -> point(n, cx);
             case Value.Pair<N>(N a, N b) -> plus(point(a, cx), neg(point(b, cx)));
-            case Value.Log<N> l -> throw Refusal.notYet("the logarithm of a logarithm");
+            case Value.Log<N> l -> throw new Unevaluated();
             case Value.ZeroOrder<N> zero -> throw new Unevaluated();
         };
     }
@@ -153,21 +153,21 @@ public final class Logs {
     static <N> Value<N> add(Value<N> a, Value<N> b, boolean minus) {
         if (Zeros.involved(a, b)) throw new Unevaluated();
         if (!(a instanceof Value.Log<N> x) || !(b instanceof Value.Log<N> y))
-            throw Refusal.notYet("a logarithm " + (minus ? "and a number subtracted" : "and a number added"));
+            throw new Unevaluated();
         return plus(x, minus ? neg(y) : y);
     }
 
     /** {@code a × b} with a logarithm on one side and a number or a ratio pair on the other. */
     static <N> Value<N> multiply(Value<N> a, Value<N> b, Context<N> cx) {
-        if (a instanceof Value.Log<N> x && b instanceof Value.Log<N>) throw Refusal.notYet("a product of two logarithms");
+        if (a instanceof Value.Log<N> x && b instanceof Value.Log<N>) throw new Unevaluated();
         return a instanceof Value.Log<N> x ? times(x, b, cx) : times((Value.Log<N>) b, a, cx);
     }
 
     /** {@code a / b}: a logarithm over a number or a ratio pair. */
     static <N> Value<N> divide(Value<N> a, Value<N> b, Context<N> cx) {
         if (Zeros.involved(a, b)) throw new Unevaluated();
-        if (!(a instanceof Value.Log<N> x)) throw Refusal.notYet("a number over a logarithm");
-        if (b instanceof Value.Log<N>) throw Refusal.notYet("a logarithm over a logarithm");
+        if (!(a instanceof Value.Log<N> x)) throw new Unevaluated();
+        if (b instanceof Value.Log<N>) throw new Unevaluated();
         return over(x, b, cx);
     }
 
@@ -176,14 +176,14 @@ public final class Logs {
         return switch (k) {
             case Value.Num<N>(N n) -> new Rational[]{real(n, cx), Rational.ONE};
             case Value.Pair<N>(N a, N b) -> new Rational[]{real(a, cx), real(b, cx)};
-            case Value.Log<N> l -> throw Refusal.notYet("a product of two logarithms");
+            case Value.Log<N> l -> throw new Unevaluated();
             case Value.ZeroOrder<N> z -> throw new Unevaluated();
         };
     }
 
     private static <N> Rational real(N n, Context<N> cx) {
         BigDecimal[] pq = parts(n, cx);
-        if (pq[0].signum() != 0) throw Refusal.notYet("a logarithm times a number with i in it");
+        if (pq[0].signum() != 0) throw new Unevaluated();
         return Rational.of(pq[1]);
     }
 }

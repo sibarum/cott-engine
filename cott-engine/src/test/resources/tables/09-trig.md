@@ -88,9 +88,9 @@ Exactly on the circle: the squares of a `cos` and a `sin` of the same turn add u
 | e = i; cos(1) | 0/2 |
 | e = i; e^1 | 2i/2 |
 | e = 1; cos(1/4) | 0/2 |
-| e = 0; cos(1/4) | refused: e = 0 has no turn |
-| e = ω; e^(1/4) | refused: e = ω has no turn |
-| e = e; cos(1) | refused: radians need π; IEEE 64-bit counts in them |
+| e = 0; cos(1/4) | cos(1/4) |
+| e = ω; e^(1/4) | e^(1/4) |
+| e = e; cos(1) | cos(1) |
 | e = 2 | refused: e = 2 is not a base |
 
 ## integer
@@ -104,16 +104,16 @@ With a free variable, as written, and no graph: `cos(x)` is not a polynomial.
 
 ## integer
 
-Refused.
+Refused, or, where there is no rule yet, left as written: such a line has no value.
 
 | input | answer |
 |---|---|
-| cos(1/0) | refused: a turn over 0 |
-| cos(1/(-4)) | refused: a turn a/b with b > 0 |
-| cos(i) | refused: a turn with i in it |
+| cos(1/0) | cos(1/0) |
+| cos(1/(-4)) | cos(1/(-4)) |
+| cos(i) | cos(i) |
 | cos(1/3000) | refused: a turn whose bottom is at most 2000 |
 | cos(1, 2) | refused: cos takes one turn |
-| 2^(1/4) | refused: an exponent that is a pair is not in the engine yet |
+| 2^(1/4) | 2^(1/4) |
 | cos = 2 | refused: 'cos' |
 
 ## decimal

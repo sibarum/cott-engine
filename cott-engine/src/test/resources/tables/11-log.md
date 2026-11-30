@@ -31,7 +31,8 @@ The rest is uncited:
   a logarithm over one turns that pair over;
 - `log(a/b)` is `log(a) − log(b)`, which gives `L(ω) = (1 : 0, 0 : 1)` (`Lomega`).
 
-There is no product of two logarithms in cott-lean, so `log(2)·log(3)` is refused. So is a logarithm beside a number.
+There is no product of two logarithms in cott-lean, so `log(2)·log(3)` is left as written, with no value. So is a
+logarithm beside a number.
 
 ## integer
 
@@ -123,16 +124,16 @@ What is not in the engine yet, or not a logarithm.
 
 | input | answer |
 |---|---|
-| log(2)log(3) | refused: a product of two logarithms |
-| log_2(4)log_2(4) | refused: a product of two logarithms |
-| log(2) + 1 | refused: a logarithm and a number added |
-| 1/log(2) | refused: a number over a logarithm |
-| log(2)^2 | refused: a logarithm to a power |
-| cos(log(2)) | refused: a turn that is a logarithm |
-| log(log(2)) | refused: the logarithm of a logarithm |
+| log(2)log(3) | log(2)log(3) |
+| log_2(4)log_2(4) | log_2(4)log_2(4) |
+| log(2) + 1 | log(2) + 1 |
+| 1/log(2) | 1/log(2) |
+| log(2)^2 | log(2)^2 |
+| cos(log(2)) | cos(log(2)) |
+| log(log(2)) | log(log(2)) |
 | log(1, 2) | refused: a base is written log_b(z) |
 | log_2(8, 3) | refused: log_b takes one argument |
-| e = e; log(2) | refused: radians need π |
+| e = e; log(2) | log(2) |
 | log = 3 | refused: built in |
 
 ## integer

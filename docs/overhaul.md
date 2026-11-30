@@ -356,8 +356,12 @@ What stage 12 settled (orders of zero; James's answers of 2026-11-30):
   has no sum or quotient in cott-lean yet, so `+`, `−` and `/` with one, a coefficient other than `1` to a pair power,
   and a zero order as an exponent, a turn or a logarithm's argument are left as written: the operation stands with its
   operands' values in it, and the line has no value, as with a free variable (`Unevaluated`). A pair exponent in an
-  expression with a free variable no longer refuses the line, so `x^(1/2)` is left as written. The refusals of earlier
-  stages that only mean "not built yet" are still to be converted.
+  expression with a free variable no longer refuses the line, so `x^(1/2)` is left as written.
+- Every earlier refusal that only meant "not built yet" is converted too: a negative, pair or non-whole exponent, `i` in
+  an exponent or a turn, a turn over `0` or below it, `cos` or `log` in a base with no rule for it (`e = 0`, `ω`, and `e`
+  over Integer or Decimal), the built-ins not evaluated (`tan`, `floor`, …), and every log refusal of stage 11. Still
+  refused: syntax errors, argument counts, size limits, a definition that reaches itself or names a built-in, `e = b`
+  for no base, a decimal typed over Integer (an open choice), and equations.
 
 ### Stages
 

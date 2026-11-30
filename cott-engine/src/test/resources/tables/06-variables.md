@@ -152,14 +152,14 @@ A function's graph is its body's.
 
 ## integer
 
-Refused.
+Refused, or, where there is no rule yet, left as written: such a line has no value.
 
 | input | answer |
 |---|---|
 | a = a + 1 | refused: a is defined in terms of itself |
 | f(x) = f(x) + 1 | refused: f is defined in terms of itself |
 | h(x, y) = x + y; h(1) | refused: h takes 2 arguments |
-| x^-1 | refused: a negative exponent is not in the engine yet |
+| x^-1 | x^-1 |
 | x^2 + y^2 == 1 | refused: equations are not in the engine yet |
 | i = 2 | refused: 'i' |
 

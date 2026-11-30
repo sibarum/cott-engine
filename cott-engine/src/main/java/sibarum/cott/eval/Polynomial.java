@@ -49,7 +49,11 @@ public final class Polynomial<N> {
      * or not whole is refused, as {@code ^} refuses it.
      */
     public static <N> Optional<Collected<N>> of(Expr e, String variable, Level<N> l) {
-        return Optional.ofNullable(collect(e, variable, l));
+        try {
+            return Optional.ofNullable(collect(e, variable, l));
+        } catch (Unevaluated noRule) {
+            return Optional.empty();
+        }
     }
 
     /**
@@ -135,13 +139,13 @@ public final class Polynomial<N> {
 
     /** An exponent's value as a whole number, not negative, or refused as {@code ^} refuses it. */
     private static <N> BigInteger whole(Value<N> e, Level<N> l) {
-        if (!(e instanceof Value.Num<N>(N n))) throw Refusal.notYet("an exponent that is a pair");
+        if (!(e instanceof Value.Num<N>(N n))) throw new Unevaluated();
         BigDecimal exact = l.exact(n);
-        if (exact.signum() < 0) throw Refusal.notYet("a negative exponent");
+        if (exact.signum() < 0) throw new Unevaluated();
         try {
             return exact.toBigIntegerExact();
         } catch (ArithmeticException notWhole) {
-            throw Refusal.notYet("an exponent that is not whole");
+            throw new Unevaluated();
         }
     }
 
@@ -194,8 +198,8 @@ public final class Polynomial<N> {
         return switch (a) {
             case Value.Num<N>(N x) -> new Value.Num<>(l.neg(x));
             case Value.Pair<N> p -> Ratios.neg(p, l);
-            case Value.Log<N> x -> throw Refusal.notYet("a logarithm in a polynomial");
-            case Value.ZeroOrder<N> z -> throw Refusal.notYet("a zero order in a polynomial");
+            case Value.Log<N> x -> throw new Unevaluated();
+            case Value.ZeroOrder<N> z -> throw new Unevaluated();
         };
     }
 

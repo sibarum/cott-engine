@@ -51,7 +51,8 @@ class ReplTest {
     void aRefusalSaysWhyAndWhere() throws IOException {
         String out = session("1 +\n2^-1\n");
         assertTrue(out.contains("     ^\n! expression ends too soon"), out);
-        assertTrue(out.contains("! a negative exponent is not in the engine yet"), out);
+        // no rule is not a refusal: the power is left as written
+        assertTrue(out.contains("= 2^-1\n"), out);
     }
 
     @Test
