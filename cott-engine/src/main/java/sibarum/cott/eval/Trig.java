@@ -146,6 +146,7 @@ final class Trig {
             }
             case Value.Log<N> x -> throw new Unevaluated();
             case Value.ZeroOrder<N> z -> throw new Unevaluated();
+            case Value.ZeroSum<N> zs -> throw new Unevaluated();
             case Value.Pair<N>(N p, N q) -> {
                 if (!l.real(p) || !l.real(q)) throw new Unevaluated();
                 BigInteger[] top = fraction(l.exact(p)), bottom = fraction(l.exact(q));
@@ -173,6 +174,7 @@ final class Trig {
             }
             case Value.Log<N> log -> throw new Unevaluated();
             case Value.ZeroOrder<N> z -> throw new Unevaluated();
+            case Value.ZeroSum<N> zs -> throw new Unevaluated();
             case Value.Pair<N>(N p, N q) -> {
                 if (!l.real(p) || !l.real(q)) throw new Unevaluated();
                 if (l.approximate(q) == 0) throw new Unevaluated();

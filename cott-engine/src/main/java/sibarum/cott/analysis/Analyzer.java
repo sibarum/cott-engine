@@ -70,6 +70,8 @@ public final class Analyzer {
                     LogReadings.decimal(turn, level.digits()).ifPresent(d -> approximations.add(new Approximation(
                             "turn", d.digits(), d.value(), 0, d.exact() ? Rung.EXACT : Rung.UP_TO_ERROR)));
                 }
+                case Value.ZeroSum<N> s -> ZeroReadings.standardPart(s, cx).ifPresent(st ->
+                        projections.add(new Projection("standard part", st, Rung.QUOTIENT)));
                 case Value.ZeroOrder<N> z -> {
                     forms.add(new Form("coefficient", cx.written(z.coefficient()), Rung.EXACT));
                     forms.add(new Form("order", ZeroReadings.order(z), Rung.EXACT));

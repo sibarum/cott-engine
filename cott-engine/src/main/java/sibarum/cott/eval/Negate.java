@@ -33,6 +33,7 @@ final class Negate implements Operation {
             case Value.Pair<N> x -> Ratios.neg(x, l);
             case Value.Log<N> x -> Logs.neg(x);
             case Value.ZeroOrder<N> z -> Zeros.neg(z, l);
+            case Value.ZeroSum<N> s -> Zeros.negate(s, l);
         };
         cx.rewrite("negate", negated);
         return negated;

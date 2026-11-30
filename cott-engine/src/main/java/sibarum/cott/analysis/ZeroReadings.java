@@ -46,6 +46,20 @@ final class ZeroReadings {
         return Optional.of(written(c, Rational.ZERO, cx));
     }
 
+    /**
+     * The standard part of a sum, cott-lean's {@code st} ({@code T/ResidualProjection.lean}): the coefficient at the order
+     * {@code 0}, and {@code 0} where there is none, so every residual reads {@code 0}. It carries {@code +} and {@code ·}
+     * to the rationals on finite sums, so only where every order is whole and not negative.
+     */
+    static <N> Optional<Expr> standardPart(Value.ZeroSum<N> s, Context<N> cx) {
+        Value<N> st = new Value.Num<>(cx.level().zero());
+        for (ZeroOrder<N> t : s.terms()) {
+            if (!t.b().equals(BigInteger.ONE) || t.a().signum() < 0) return Optional.empty();
+            if (t.a().signum() == 0) st = t.coefficient();
+        }
+        return Optional.of(cx.written(st));
+    }
+
     /** {@code c·0^v} with {@code v} a ratio: {@code c} alone at {@code v = 0}. */
     private static <N> Expr written(Value<N> c, Rational v, Context<N> cx) {
         if (v.signum() == 0) return cx.written(c);

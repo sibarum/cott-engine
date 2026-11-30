@@ -363,6 +363,22 @@ What stage 12 settled (orders of zero; James's answers of 2026-11-30):
   refused: syntax errors, argument counts, size limits, a definition that reaches itself or names a built-in, `e = b`
   for no base, a decimal typed over Integer (an open choice), and equations.
 
+What stage 13 settled (sums of zero orders and the residual; James's answers of 2026-11-30):
+
+- A sum of zero orders keeps every order (James: "All orders should be kept. Dropping the lowest one is a quotient."),
+  so cott-lean's `Residual.add`, which keeps only the lower order, is not followed there. A new value, `Value.ZeroSum`,
+  holds two terms or more in the order they were written; a number or a ratio pair is a term at the order `0/1`.
+- Terms whose orders are the same pair add their coefficients (James: `0^(1/2) + 0^(1/2) = 2*(0^(1/2))`), with
+  fraction `+` on ratio coefficients. Orders with one ratio and different pairs stay apart. A product and a whole power
+  of a sum distribute over its terms (`value_mul_add`, on values), and a sign goes to each term. Division by a zero
+  order is left as written (James).
+- A new modeset, **Cancellation**: `erase` (the default, every earlier stage) or `keep`. Under `keep` an exact
+  cancellation of two well-formed terms at one order leaves the residual `0·x`, the first term one order up
+  (`add_neg_self`, `cancel_eq`, `WF`), which then joins the sum at its own order. Under `erase` it leaves a coefficient
+  of `0`. Nothing changes in tables 01–12 but two stage 12 rows, which now sum.
+- A sum whose orders are all whole and not negative shows its standard part (`st`). James also asked whether
+  `0^(1/2)` is `0·e^(iπ/2)`; that is open, and not built.
+
 ### Stages
 
 | stage | adds | done when |
@@ -380,7 +396,8 @@ What stage 12 settled (orders of zero; James's answers of 2026-11-30):
 | 10 ✓ | `_n`, named values and built-in names as keywords, `sqrt` | its table passes |
 | 11 ✓ | the logarithm, `log_b(z)`, `log`, `ln`, and `L`'s own `+` and multiple | its table passes |
 | 12 ✓ | orders of zero, `0^(a/b)`: `Z`'s product, powers and readings; no rule is left as written | its table passes |
-| 13+ | the residual, `Z`'s logarithm `E`, the rest of the zero files | one at a time, as before |
+| 13 ✓ | sums of zero orders, every order kept; the cancellation setting, erase or keep the residual | its table passes |
+| 14+ | `Z`'s logarithm `E`, `B`, channels, the rest of the zero files | one at a time, as before |
 
 ---
 

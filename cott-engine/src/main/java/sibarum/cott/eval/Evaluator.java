@@ -50,6 +50,7 @@ public final class Evaluator<N> {
                 case Value.Pair<N> p -> throw new IllegalStateException("_ is written before a number");
                 case Value.Log<N> p -> throw new IllegalStateException("_ is written before a number");
                 case Value.ZeroOrder<N> p -> throw new IllegalStateException("_ is written before a number");
+                case Value.ZeroSum<N> ps -> throw new IllegalStateException("_ is written before a number");
             });
             case Expr.Named n -> {
                 // i is C(1, 0), over the complex pairs a line with i in it is evaluated in

@@ -1,6 +1,7 @@
 package sibarum.cott.value;
 
 import java.math.BigInteger;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -54,6 +55,18 @@ public sealed interface Value<N> {
             Objects.requireNonNull(b);
             if (!(coefficient instanceof Num<N> || coefficient instanceof Pair<N>))
                 throw new IllegalArgumentException("a coefficient is a number or a ratio pair");
+        }
+    }
+
+    /**
+     * A sum of zero orders, two or more, every term kept: no order is dropped, since dropping one is a quotient. Terms
+     * whose orders are the same pair have been added, so each order is here once, and they stay in the order they
+     * were written. A number or a ratio pair is a term at the order {@code 0/1}.
+     */
+    record ZeroSum<N>(List<ZeroOrder<N>> terms) implements Value<N> {
+        public ZeroSum {
+            terms = List.copyOf(terms);
+            if (terms.size() < 2) throw new IllegalArgumentException("a sum has two terms or more");
         }
     }
 

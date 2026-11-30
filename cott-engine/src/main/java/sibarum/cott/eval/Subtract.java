@@ -28,6 +28,11 @@ final class Subtract implements Operation {
     public <N> Value<N> apply(Expr node, List<Value<N>> operands, Context<N> cx) {
         Value<N> a = operands.get(0), b = operands.get(1);
         var l = cx.level();
+        if (Zeros.involved(a, b) || Zeros.cancels(a, b, true, cx)) {
+            Value<N> v = Zeros.add(a, b, true, cx);
+            cx.rewrite("subtract", v);
+            return v;
+        }
         if (a instanceof Value.Log<N> || b instanceof Value.Log<N>) return Logs.add(a, b, true);
         Value<N> difference = a instanceof Value.Num<N>(N x) && b instanceof Value.Num<N>(N y)
                 ? new Value.Num<>(l.sub(x, y))

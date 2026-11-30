@@ -28,8 +28,8 @@ Two quotients read the value, each with what it identifies:
   `0^(-1/-1)` reads `-0^1` where the ratio reads `0^1`. At a bottom of `0` the order is dropped and the coefficient
   takes the sign opposite `a`'s: `0^ω` reads `-1`, `0^(-1/0)` reads `1`. None for `0^Ω`.
 
-cott-lean gives a zero order no sum and no quotient yet, and no rule for a coefficient other than `1` to a pair power.
-Those are left as written, not refused: the line has no value, and everything around them is still worked out.
+cott-lean gives a zero order no quotient yet, and no rule for a coefficient other than `1` to a pair power. (Its sum is
+stage 13's, `13-residual.md`.) Those are left as written, not refused: the line has no value, and everything around them is still worked out.
 
 ## integer
 
@@ -98,8 +98,6 @@ What has no rule is left as written: the line has no value, and the parts around
 
 | input | answer | forms | projections | approximations |
 |---|---|---|---|---|
-| 0^(1/2) + 0^(1/2) | 0^(1/2) + 0^(1/2) | as written: 0^(1/2) + 0^(1/2) | — | — |
-| 0^(1/2) - 0^(1/2) | 0^(1/2) - 0^(1/2) | as written: 0^(1/2) - 0^(1/2) | — | — |
 | 1 + 2 + 0^(1/2) | 3 + 0^(1/2) | as written: 3 + 0^(1/2) | — | — |
 | 0^(1/2)/2 | 0^(1/2)/2 | | — | — |
 | 2/0^(1/2) | 2/0^(1/2) | | — | — |

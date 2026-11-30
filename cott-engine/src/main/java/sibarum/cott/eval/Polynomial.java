@@ -200,6 +200,7 @@ public final class Polynomial<N> {
             case Value.Pair<N> p -> Ratios.neg(p, l);
             case Value.Log<N> x -> throw new Unevaluated();
             case Value.ZeroOrder<N> z -> throw new Unevaluated();
+            case Value.ZeroSum<N> zs -> throw new Unevaluated();
         };
     }
 
@@ -210,6 +211,7 @@ public final class Polynomial<N> {
             case Value.Pair<N>(N p, N q) -> l.signum(p) == 0 && l.signum(q) != 0;
             case Value.Log<N> x -> false;
             case Value.ZeroOrder<N> z -> false;
+            case Value.ZeroSum<N> zs -> false;
         };
     }
 
@@ -384,6 +386,7 @@ public final class Polynomial<N> {
             case Value.Pair<N>(N p, N q) -> l.approximate(p) / l.approximate(q);
             case Value.Log<N> x -> Double.NaN;
             case Value.ZeroOrder<N> z -> Double.NaN;
+            case Value.ZeroSum<N> zs -> Double.NaN;
         };
     }
 
@@ -527,6 +530,7 @@ public final class Polynomial<N> {
                 case Value.Pair<N>(N p, N q) -> cx.level().approximate(p) / cx.level().approximate(q);
                 case Value.Log<N> log -> Double.NaN;
                 case Value.ZeroOrder<N> z -> Double.NaN;
+                case Value.ZeroSum<N> zs -> Double.NaN;
             };
             return new Coordinate(Optional.of(cx.written(value)), approx, rung);
         } catch (Refusal | sibarum.cott.number.LimitExceeded refused) {
@@ -540,6 +544,7 @@ public final class Polynomial<N> {
             case Value.Pair<N>(N p, N q) -> l.approximate(p) / l.approximate(q);
             case Value.Log<N> x -> Double.NaN;
             case Value.ZeroOrder<N> z -> Double.NaN;
+            case Value.ZeroSum<N> zs -> Double.NaN;
         };
         return new Coordinate(Optional.of(cx.written(v)), approx, rung);
     }

@@ -112,6 +112,7 @@ public final class Context<N> {
             case Value.Pair<N>(N p, N q) -> new Expr.Div(written(p), written(q));
             case Value.Log<N> l -> throw new IllegalStateException("a logarithm is kept as written");
             case Value.ZeroOrder<N> z -> written(z);
+            case Value.ZeroSum<N> s -> written(s);
         };
     }
 
@@ -127,6 +128,35 @@ public final class Context<N> {
             if (x.compareTo(java.math.BigDecimal.ONE.negate()) == 0) return new Expr.Neg(power);
         }
         return new Expr.Mul(written(z.coefficient()), power, false);
+    }
+
+    /** A sum, its terms in the order they were written; a negative coefficient after the first is a {@code −}. */
+    public Expr written(Value.ZeroSum<N> s) {
+        Expr out = null;
+        for (Value.ZeroOrder<N> t : s.terms()) {
+            boolean negative = out != null && negative(t.coefficient());
+            Expr term = written(negative ? new Value.ZeroOrder<>(negated(t.coefficient()), t.a(), t.b()) : t);
+            if (t.a().signum() == 0 && t.b().equals(java.math.BigInteger.ONE))
+                term = written(negative ? negated(t.coefficient()) : t.coefficient());
+            out = out == null ? term : negative ? new Expr.Sub(out, term) : new Expr.Add(out, term);
+        }
+        return out;
+    }
+
+    private boolean negative(Value<N> c) {
+        return switch (c) {
+            case Value.Num<N>(N x) -> level.real(x) && level.signum(x) < 0;
+            case Value.Pair<N>(N p, N q) -> level.real(p) && level.signum(p) < 0;
+            default -> false;
+        };
+    }
+
+    private Value<N> negated(Value<N> c) {
+        return switch (c) {
+            case Value.Num<N>(N x) -> new Value.Num<>(level.neg(x));
+            case Value.Pair<N>(N p, N q) -> new Value.Pair<>(level.neg(p), q);
+            default -> c;
+        };
     }
 
     private static Expr integer(java.math.BigInteger n) {

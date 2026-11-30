@@ -27,6 +27,7 @@ final class Ratios {
             case Value.Pair<N> p -> p;
             case Value.Log<N> x -> throw new Unevaluated();
             case Value.ZeroOrder<N> z -> throw new Unevaluated();
+            case Value.ZeroSum<N> zs -> throw new Unevaluated();
         };
     }
 

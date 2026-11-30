@@ -5,6 +5,7 @@ import sibarum.cott.analysis.Analyzer;
 import sibarum.cott.analysis.Graph;
 import sibarum.cott.analysis.Sample;
 import sibarum.cott.eval.Base;
+import sibarum.cott.eval.Cancellation;
 import sibarum.cott.eval.Builtins;
 import sibarum.cott.eval.Context;
 import sibarum.cott.eval.Definitions;
@@ -142,6 +143,7 @@ public final class Session {
                 case Value.Pair<Double>(Double p, Double q) -> q == 0 ? Double.NaN : p / q;
                 case Value.Log<Double> x -> Double.NaN;
                 case Value.ZeroOrder<Double> z -> Double.NaN;
+                case Value.ZeroSum<Double> zs -> Double.NaN;
             };
         } catch (Refusal | LimitExceeded refused) {
             return Double.NaN;
@@ -154,7 +156,7 @@ public final class Session {
     }
 
     private Definitions definitions() {
-        return new Definitions(values, functions, Optional.ofNullable(base));
+        return new Definitions(values, functions, Optional.ofNullable(base), (Cancellation) modes.get(Modeset.CANCELLATION));
     }
 
     /** Whether {@code e}, with {@code bound} names its own, reaches {@code name} through what is defined. */
