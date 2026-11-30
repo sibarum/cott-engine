@@ -23,6 +23,7 @@ public final class Substitution {
             case Expr.Decimal d -> d;
             case Expr.Omega o -> o;
             case Expr.Named n -> n;
+            case Expr.Under u -> u;
             case Expr.Var v -> actual.getOrDefault(v.name(), v);
             case Expr.Call c -> new Expr.Call(c.name(), c.args().stream().map(a -> bind(a, actual)).toList());
             case Expr.Neg n -> new Expr.Neg(bind(n.operand(), actual));
@@ -47,6 +48,7 @@ public final class Substitution {
             case Expr.Decimal d -> { }
             case Expr.Omega o -> { }
             case Expr.Named n -> { }
+            case Expr.Under u -> { }
             case Expr.Var v -> out.add(v.name());
             case Expr.Call c -> c.args().forEach(a -> collect(a, out));
             case Expr.Neg n -> collect(n.operand(), out);

@@ -17,7 +17,8 @@ public final class Printer {
             case Expr.Num n -> n.value().toString();
             case Expr.Decimal d -> d.value().toPlainString();
             case Expr.Omega o -> "ω";
-            case Expr.Named n -> n.name();
+            case Expr.Under u -> "_" + print(u.number());
+            case Expr.Named n -> n.name().equals("pi") ? "π" : n.name();
             case Expr.Var v -> v.name();
             // a square root, written only in a graph, never read: √8
             case Expr.Call c when c.name().equals("√") && c.args().size() == 1 -> "√" + wrap(c.args().getFirst(), ATOM);
@@ -60,6 +61,7 @@ public final class Printer {
             case Expr.Decimal d -> ATOM;
             case Expr.Omega o -> ATOM;
             case Expr.Named n -> ATOM;
+            case Expr.Under u -> ATOM;
             case Expr.Var v -> ATOM;
             case Expr.Call c -> ATOM;
         };

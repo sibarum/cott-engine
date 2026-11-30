@@ -21,9 +21,11 @@ import java.util.Set;
  *   <li>A name followed by {@code (} is a call only when it names a function; otherwise it is
  *       multiplication, as in {@code ω(2x)} or {@code x(x+1)}.</li>
  *   <li>{@code ω} is always the constant, never part of a name.</li>
- *   <li>{@code i} and {@code e} are named values, as {@code ω} is. In a run of letters each
- *       is a name of its own, as any letter is: {@code 3i}, {@code xi}. {@code i} cannot be defined, and {@code e}
- *       only by {@code e = b}, which sets the base.</li>
+ *   <li>{@code omega} (or {@code ω}), {@code pi} (or {@code π}), {@code e} and {@code i} are named values, keywords
+ *       in any run of letters: {@code 3i}, {@code 2pi}. None can be defined, {@code e} only by {@code e = b}, which
+ *       sets the base.</li>
+ *   <li>{@code _n} is the pair {@code n/-1}, for a whole or decimal {@code n}: {@code _0}, {@code _2.5}.</li>
+ *   <li>A known name may end in digits, as {@code atan2} does.</li>
  *   <li>A decimal literal is digits, a point and digits: {@code 0.5}, not {@code .5} or {@code 5.}. The
  *       notation only reads it; the arithmetic decides whether it is a value.</li>
  * </ul>
@@ -45,7 +47,10 @@ public final class Parser {
 
     // ---- tokens ----
 
-    enum Kind { NUMBER, DECIMAL, WORD, NAME, OMEGA, PLUS, MINUS, TIMES, DIVIDE, CARET, LPAREN, RPAREN, COMMA, EQUALS, EQUATION, END }
+    /** The named values, keywords wherever they are written: never split, never defined but by {@code e = b}. */
+    static final Set<String> CONSTANTS = Set.of("omega", "pi", "e", "i");
+
+    enum Kind { NUMBER, DECIMAL, UNDER, WORD, NAME, OMEGA, PLUS, MINUS, TIMES, DIVIDE, CARET, LPAREN, RPAREN, COMMA, EQUALS, EQUATION, END }
 
     record Token(Kind kind, String text, int pos) {}
 
@@ -58,16 +63,24 @@ public final class Parser {
             char c = s.charAt(i);
             if (Character.isWhitespace(c)) { i++; continue; }
             int start = i;
+            boolean under = c == '_';
+            if (under && (i + 1 == s.length() || !Character.isDigit(s.charAt(i + 1))))
+                throw new SyntaxException("_ is written before a number: _0, _1, _2", i);
+            if (under) c = s.charAt(++i);
             if (Character.isDigit(c)) {
+                int digits = i;
                 while (i < s.length() && Character.isDigit(s.charAt(i))) i++;
+                Kind kind = Kind.NUMBER;
                 if (i < s.length() && s.charAt(i) == '.') {
                     if (++i == s.length() || !Character.isDigit(s.charAt(i)))
                         throw new SyntaxException("a decimal point needs digits after it", i - 1);
                     while (i < s.length() && Character.isDigit(s.charAt(i))) i++;
-                    out.add(new Token(Kind.DECIMAL, s.substring(start, i), start));
-                } else {
-                    out.add(new Token(Kind.NUMBER, s.substring(start, i), start));
+                    kind = Kind.DECIMAL;
                 }
+                // _n keeps its number's text; whether that is a decimal is read from the point in it
+                out.add(new Token(under ? Kind.UNDER : kind, s.substring(digits, i), start));
+            } else if (c == 'π') {
+                out.add(new Token(Kind.NAME, "pi", i++));
             } else if (SUPERSCRIPTS.indexOf(c) >= 0) {
                 StringBuilder digits = new StringBuilder();
                 while (i < s.length() && SUPERSCRIPTS.indexOf(s.charAt(i)) >= 0)
@@ -77,7 +90,7 @@ public final class Parser {
             } else if (c == 'ω') {
                 out.add(new Token(Kind.OMEGA, "ω", i++));
             } else if (Character.isLetter(c)) {
-                while (i < s.length() && Character.isLetter(s.charAt(i)) && s.charAt(i) != 'ω') i++;
+                while (i < s.length() && Character.isLetter(s.charAt(i)) && s.charAt(i) != 'ω' && s.charAt(i) != 'π') i++;
                 out.add(new Token(Kind.WORD, s.substring(start, i), start));
             } else {
                 Kind k = switch (c) {
@@ -104,21 +117,42 @@ public final class Parser {
         return out;
     }
 
-    /** Splits each run of letters into names: known names whole, longest first, other letters alone. */
+    /**
+     * Splits each run of letters into names: known names whole, longest first, other letters alone. The named values
+     * are always known. A known name may end in digits, as {@code atan2} does: a run of letters is read with the number
+     * written right after it where that makes it end in a known name.
+     */
     static List<Token> splitWords(List<Token> tokens, Set<String> known) {
+        Set<String> names = new HashSet<>(known);
+        names.addAll(CONSTANTS);
         List<Token> out = new ArrayList<>();
-        for (Token t : tokens) {
+        for (int k = 0; k < tokens.size(); k++) {
+            Token t = tokens.get(k);
             if (t.kind() != Kind.WORD) { out.add(t); continue; }
-            String w = t.text();
-            int i = 0;
-            while (i < w.length()) {
-                int end = i + 1;
-                for (int j = w.length(); j > i + 1; j--) {
-                    if (known.contains(w.substring(i, j))) { end = j; break; }
+            Token after = tokens.get(k + 1);
+            if (after.kind() == Kind.NUMBER && after.pos() == t.pos() + t.text().length()) {
+                List<Token> withDigits = split(t.text() + after.text(), t.pos(), names);
+                if (names.contains(withDigits.getLast().text())) {
+                    out.addAll(withDigits);
+                    k++;
+                    continue;
                 }
-                out.add(new Token(Kind.NAME, w.substring(i, end), t.pos() + i));
-                i = end;
             }
+            out.addAll(split(t.text(), t.pos(), names));
+        }
+        return out;
+    }
+
+    private static List<Token> split(String w, int pos, Set<String> names) {
+        List<Token> out = new ArrayList<>();
+        int i = 0;
+        while (i < w.length()) {
+            int end = i + 1;
+            for (int j = w.length(); j > i + 1; j--) {
+                if (names.contains(w.substring(i, j))) { end = j; break; }
+            }
+            out.add(new Token(Kind.NAME, w.substring(i, end), pos + i));
+            i = end;
         }
         return out;
     }
@@ -211,8 +245,8 @@ public final class Parser {
     private static void reserved(String name, int pos) {
         if (name.equals("e"))
             throw new SyntaxException("'e' is the base, set by e = b, and cannot be a function or a parameter", pos);
-        if (name.equals("i"))
-            throw new SyntaxException("'i' is a named value, and cannot be defined", pos);
+        if (CONSTANTS.contains(name))
+            throw new SyntaxException("'" + name + "' is a named value, and cannot be defined", pos);
     }
 
     private static void expectAt(List<Token> ts, int i, Kind k) {
@@ -292,7 +326,7 @@ public final class Parser {
         }
 
         private static boolean isNumber(Token t) {
-            return t.kind() == Kind.NUMBER || t.kind() == Kind.DECIMAL;
+            return t.kind() == Kind.NUMBER || t.kind() == Kind.DECIMAL || t.kind() == Kind.UNDER;
         }
 
         Expr unary() {
@@ -309,7 +343,7 @@ public final class Parser {
 
         private boolean startsPrimary() {
             return switch (peek().kind()) {
-                case NUMBER, DECIMAL, NAME, OMEGA, LPAREN -> true;
+                case NUMBER, DECIMAL, UNDER, NAME, OMEGA, LPAREN -> true;
                 default -> false;
             };
         }
@@ -319,9 +353,12 @@ public final class Parser {
             return switch (t.kind()) {
                 case NUMBER -> new Expr.Num(new BigInteger(t.text()));
                 case DECIMAL -> new Expr.Decimal(new BigDecimal(t.text()));
+                case UNDER -> new Expr.Under(t.text().contains(".")
+                        ? new Expr.Decimal(new BigDecimal(t.text())) : new Expr.Num(new BigInteger(t.text())));
                 case OMEGA -> new Expr.Omega();
                 case NAME -> {
-                    if (t.text().equals("i") || t.text().equals("e")) yield new Expr.Named(t.text());
+                    if (t.text().equals("omega")) yield new Expr.Omega();
+                    if (CONSTANTS.contains(t.text())) yield new Expr.Named(t.text());
                     if (!functions.contains(t.text())) yield new Expr.Var(t.text());
                     if (peek().kind() != Kind.LPAREN)
                         throw new SyntaxException("function '" + t.text() + "' needs its arguments", peek().pos());

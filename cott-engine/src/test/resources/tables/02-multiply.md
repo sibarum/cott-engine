@@ -33,7 +33,7 @@ a digit: `2(1 + 2)` stays as written, and once the bracket is a number it is `2�
 
 Where the Integer number type keeps only the value, as in stage 1. An Integer cannot tell `(-1)(-1)` from `1·1`, or `7·1`
 from `7`, or `3·0` from `0`, so these erase. Keeping them is the invariant-tracking switch, which comes with zero-scale
-values (stage 10+), not a ruling made here.
+values (stage 11+), not a ruling made here.
 
 | input | answer | steps | rung |
 |---|---|---|---|

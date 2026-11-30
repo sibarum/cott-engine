@@ -113,7 +113,6 @@ Refused.
 | cos(i) | refused: a turn with i in it |
 | cos(1/3000) | refused: a turn whose bottom is at most 2000 |
 | cos(1, 2) | refused: cos takes one turn |
-| e | refused: e is the base of e^t |
 | 2^(1/4) | refused: an exponent that is a pair is not in the engine yet |
 | cos = 2 | refused: 'cos' |
 

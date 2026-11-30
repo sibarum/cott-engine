@@ -43,6 +43,11 @@ public final class Evaluator<N> {
                     throw Refusal.notYet("ω over " + cx.numberType().label());
                 yield Optional.of(new Value.Pair<>(cx.level().one(), cx.level().zero()));
             }
+            // _n is the pair n/-1, a literal as n is: no step
+            case Expr.Under u -> eval(u.number()).map(n -> switch (n) {
+                case Value.Num<N>(N x) -> new Value.Pair<>(x, cx.level().neg(cx.level().one()));
+                case Value.Pair<N> p -> throw new IllegalStateException("_ is written before a number");
+            });
             case Expr.Named n -> {
                 // i is C(1, 0), over the complex pairs a line with i in it is evaluated in
                 if (n.name().equals("i") && cx.level() instanceof GaussianLevel<?> g) {
@@ -50,7 +55,8 @@ public final class Evaluator<N> {
                     N i = (N) g.i();
                     yield Optional.of(new Value.Num<>(i));
                 }
-                if (n.name().equals("e")) throw new Refusal("e is the base of e^t, set by e = b, and not a number by itself");
+                // pi and e are kept as written: no value, as a free variable has none
+                if (n.name().equals("pi") || n.name().equals("e")) yield Optional.empty();
                 throw Refusal.notYet(n.name());
             }
             case Expr.Var v -> {
@@ -59,10 +65,15 @@ public final class Evaluator<N> {
                 cx.rewrite("substitute", definition);
                 yield eval(definition);
             }
-            case Expr.Call c when Builtins.NAMES.contains(c.name()) -> {
+            case Expr.Call c when Builtins.TURNS.contains(c.name()) -> {
                 if (c.args().size() != 1) throw new Refusal(c.name() + " takes one turn");
                 yield builtin(c.name(), c.args().getFirst(), 0);
             }
+            case Expr.Call c when c.name().equals("sqrt") -> {
+                if (c.args().size() != 1) throw new Refusal("sqrt takes one argument");
+                yield sqrt(c);
+            }
+            case Expr.Call c when Builtins.NAMES.contains(c.name()) -> throw Refusal.notYet(c.name() + "(…)");
             case Expr.Pow p when Trig.isExp(p) -> builtin("exp", p.exponent(), 1);
             case Expr.Call c -> {
                 Statement.Define f = cx.definitions().functions().get(c.name());
@@ -93,6 +104,24 @@ public final class Evaluator<N> {
         Value<N> value = Trig.apply(name, turn.get(), cx);
         cx.rewrite(name, value);
         return Optional.of(value);
+    }
+
+    /**
+     * {@code sqrt(a)} is {@code a^(1/2)}, the same operation written another way: {@code ^} applied to {@code a} and
+     * the pair {@code 1/2}, so it is refused, or not, exactly as {@code a^(1/2)} is. It is kept as written.
+     */
+    private Optional<Value<N>> sqrt(Expr.Call c) {
+        Optional<Value<N>> a;
+        cx.enter(0);
+        try {
+            a = eval(c.args().getFirst());
+        } finally {
+            cx.leave();
+        }
+        if (a.isEmpty()) return a;
+        var l = cx.level();
+        Value<N> half = new Value.Pair<>(l.one(), l.add(l.one(), l.one()));
+        return Optional.of(Operations.get("^").orElseThrow().apply(c, List.of(a.get(), half), cx));
     }
 
     private Optional<Value<N>> apply(Expr e, Operations.Node node) {

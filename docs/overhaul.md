@@ -241,7 +241,7 @@ What stage 5 settled:
   included) and one that is not whole are refused. A Decimal exponent with a whole value, `2.0`, is taken.
 - Exponent zero follows `T.power`: `0^0` is `1`, and every pair to the `0` is `1/1`, `ω` and `0ω` included.
 - The Integer number type keeps only the value, so `(-1)^2` is `1`; keeping it is the invariant-tracking switch
-  (stage 10+), not a ruling.
+  (stage 11+), not a ruling.
 - An exponent too large to multiply out is refused before anything is computed, except for a base of `0`, `1` or
   `−1`. IEEE's power past the largest double is refused, as its other operations are.
 
@@ -254,7 +254,7 @@ What stage 6 settled:
 - With one free variable, the expression's polynomial is collected in the operations' own arithmetic, pairs never
   reduced, and shown as a second form, `polynomial`, where it is written differently. Collecting drops a term whose
   coefficient is zero, which is where it erases (`x − x`, `(x + 1)(x − 1)`, `1x`, `x^0`): the Integer's regime, the
-  invariant-tracking switch (stage 10+), not a ruling.
+  invariant-tracking switch (stage 11+), not a ruling.
 - The graph's coordinates are the formulas' pairs, unreduced: `x^2 − 1` has x-intercepts `-2/2, 2/2`. A root that is
   not whole is written with `√`, `(0 + √8)/2`, which is output only: `√` is not read or evaluated yet. Above degree 2,
   roots and extrema are found numerically, but a cubic's extremum `x` is exact. There is no graph for a quadratic with
@@ -299,8 +299,23 @@ What stage 9 settled:
   the complex pairs.
 - `e = b` sets the base: `1` (whole turns, the default over Integer and Decimal), `-1` (half turns), `i` (quarter
   turns), `0` and `ω` (no turn: `cos` refuses), `e` (radians: IEEE's default and IEEE's only). IEEE uses `StrictMath`.
-- `cos` and `sin` are built-in names and cannot be defined. `e` alone is refused. There is no certificate line for the
-  descent's depth and bracket, which 0.1 showed.
+- `cos` and `sin` are built-in names and cannot be defined. `e` alone is refused (until stage 10). There is no
+  certificate line for the descent's depth and bracket, which 0.1 showed.
+
+What stage 10 settled (answering questions 2 and 3):
+
+- `_n` is the pair `n/-1`, for a whole or decimal `n`: `_0 = 0/-1`, `_1 = 1/-1`. It is a literal, taking no step, and
+  `-_n` is `-n/-1`, whose ratio is `n`. A pair over `-1` has the named form `_n` or `-_n`. `_` before anything but
+  a number is refused, and so is a number beside it, `4_0`, as `2 3` is.
+- Named values are keywords: `omega` is `ω`, `pi` and `π` are `π`, and `e` and `i` as before. None can be defined;
+  `e` only by `e = b`. No `$` or other prefix.
+- `pi` and `e` are kept as written, with no value, as a free variable is. Where one of them is the only name left, like
+  terms are collected in it (`π + π` has the form `2π`), but not into `e^k`, which reads as the rotation `e^t`. No graph.
+- Built-in functions are keywords too (`Builtins.NAMES`: `tan`, `atan2`, `sinh`, `arctan`, `floor`, …): always calls,
+  never defined. Only `cos`, `sin` and `sqrt` are evaluated; the rest are refused as not in the engine yet. A built-in
+  name may end in digits, `atan2`.
+- `sqrt(a)` is `a^(1/2)`: `^` applied to `a` and the pair `1/2`, kept as written. Both are refused until `^` takes a
+  pair exponent.
 
 ### Stages
 
@@ -316,7 +331,8 @@ What stage 9 settled:
 | 7 ✓ | rational functions: asymptotes, blow-ups, holes | the same |
 | 8 ✓ | `i` | its table passes |
 | 9 ✓ | trig in turns with `e = b` | its table passes |
-| 10+ | logarithms, then zero-scale values | one at a time, as before |
+| 10 ✓ | `_n`, named values and built-in names as keywords, `sqrt` | its table passes |
+| 11+ | logarithms, then zero-scale values | one at a time, as before |
 
 ---
 
@@ -324,8 +340,7 @@ What stage 9 settled:
 
 1. **Citations.** Do `@Lean` and `CitationTest` come back with each operation, or do the hand-checked tables take over
    as the reference?
-2. **`_0` and `_1`.** Ordinary notation has no spelling for them. Are they kept as input, given some other spelling, or
-   left out until an operation produces them?
-3. **`ω` as input.** Kept, as the pair `1/0` (stage 3). Whether the REPL also takes `\o` for it is still open.
+2. ~~**`_0` and `_1`.**~~ Settled in stage 10: `_n = n/-1`.
+3. ~~**`ω` as input.**~~ Settled in stage 10: `ω` or `omega`.
 4. **When the front ends move.** After stage 3 is my suggestion; earlier means writing against an API that is still
    changing.

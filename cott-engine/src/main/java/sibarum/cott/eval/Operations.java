@@ -42,6 +42,7 @@ public final class Operations {
             case Expr.Decimal d -> null;
             case Expr.Omega o -> null;
             case Expr.Named n -> null;
+            case Expr.Under u -> null;
             case Expr.Var v -> null;
         });
     }

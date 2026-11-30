@@ -146,6 +146,7 @@ public final class Context<N> {
             case Expr.Decimal d -> throw new IllegalStateException("a number has no operands");
             case Expr.Omega o -> throw new IllegalStateException("ω has no operands");
             case Expr.Named n -> throw new IllegalStateException("a constant has no operands");
+            case Expr.Under u -> throw new IllegalStateException("a number has no operands");
             case Expr.Var v -> throw new IllegalStateException("a variable has no operands");
         };
     }

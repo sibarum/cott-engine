@@ -76,6 +76,14 @@ public final class Polynomial<N> {
             case Expr.Num n -> poly(constant(new Value.Num<>(l.ofInteger(n.value())), l));
             case Expr.Decimal d -> l.ofDecimal(d.value()).map(x -> poly(constant(new Value.Num<>(x), l))).orElse(null);
             case Expr.Omega o -> poly(constant(new Value.Pair<>(l.one(), l.zero()), l));
+            case Expr.Under u -> {
+                Optional<N> n = switch (u.number()) {
+                    case Expr.Num x -> Optional.of(l.ofInteger(x.value()));
+                    case Expr.Decimal x -> l.ofDecimal(x.value());
+                    default -> Optional.empty();
+                };
+                yield n.map(x -> poly(constant(new Value.Pair<>(x, l.neg(l.one())), l))).orElse(null);
+            }
             case Expr.Var x -> x.name().equals(v) ? poly(new Polynomial<>(l, Map.of(1, new Value.Num<>(l.one())))) : null;
             case Expr.Neg n -> {
                 Collected<N> c = collect(n.operand(), v, l);

@@ -17,6 +17,7 @@ import java.math.MathContext;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -49,7 +50,7 @@ public final class Analyzer {
             switch (value.get()) {
                 case Value.Num<N>(N n) -> approximations.add(new Approximation("decimal", level.write(n), level.approximate(n), level.imaginary(n), rung(level, cx)));
                 case Value.Pair<N> pair -> {
-                    name(pair, level).filter(name -> !Printer.print(name).equals(Printer.print(cx.current())))
+                    name(pair, level, cx).filter(name -> !Printer.print(name).equals(Printer.print(cx.current())))
                             .ifPresent(name -> forms.add(new Form("named", name, Rung.EXACT)));
                     ray(pair, level).ifPresent(ray -> {
                         projections.add(new Projection("ray", cx.written(ray), Rung.QUOTIENT));
@@ -71,6 +72,8 @@ public final class Analyzer {
                     graph = c.quotient() ? Polynomial.graph(c.top(), c.bottom(), variable, cx.current(), cx)
                             : c.top().graph(variable, cx);
                 }
+            } else if (free.isEmpty() && !(level instanceof GaussianLevel<?>)) {
+                constant(cx.current(), level, cx).ifPresent(forms::add);
             }
         }
         // every rung waits for the end: a Decimal knows only now whether it rounded
@@ -79,13 +82,74 @@ public final class Analyzer {
         return new Analysis(input, value.<Value<?>>map(v -> v), rung, ranked, projections, approximations, cx.steps(), graph);
     }
 
+    /**
+     * An expression whose only names are one named value, {@code pi} or {@code e}, collected in it as a polynomial is
+     * in its variable: {@code pi + pi} is {@code 2π}. The value stays as written; this only simplifies around it. None
+     * where the collected form would write {@code e^k}, which reads back as the rotation {@code e^t}.
+     */
+    private static <N> Optional<Form> constant(Expr written, Level<N> level, Context<N> cx) {
+        Set<String> named = new HashSet<>();
+        named(written, named);
+        if (named.size() != 1) return Optional.empty();
+        String c = named.iterator().next();
+        return Polynomial.of(toVariable(written, c), c, level).flatMap(p -> {
+            Expr collected = p.quotient() ? Polynomial.written(p.top(), p.bottom(), c, cx) : p.top().written(c, cx);
+            Expr back = Substitution.bind(collected, Map.of(c, new Expr.Named(c)));
+            if (c.equals("e") && Printer.print(back).contains("e^")) return Optional.empty();
+            if (Printer.print(back).equals(Printer.print(written))) return Optional.empty();
+            return Optional.of(new Form(p.quotient() ? "rational" : "polynomial", back, Rung.EXACT));
+        });
+    }
+
+    /** The named values kept as written in {@code e}: {@code pi} and {@code e}. */
+    private static void named(Expr e, Set<String> out) {
+        switch (e) {
+            case Expr.Named n when !n.name().equals("i") -> out.add(n.name());
+            case Expr.Call c -> c.args().forEach(a -> named(a, out));
+            case Expr.Neg n -> named(n.operand(), out);
+            case Expr.Add a -> { named(a.left(), out); named(a.right(), out); }
+            case Expr.Sub s -> { named(s.left(), out); named(s.right(), out); }
+            case Expr.Mul m -> { named(m.left(), out); named(m.right(), out); }
+            case Expr.Div d -> { named(d.left(), out); named(d.right(), out); }
+            case Expr.Pow p -> { named(p.base(), out); named(p.exponent(), out); }
+            default -> {}
+        }
+    }
+
+    /** {@code e} with the named value {@code c} written as a variable of the same name, which no variable can have. */
+    private static Expr toVariable(Expr e, String c) {
+        return switch (e) {
+            case Expr.Named n when n.name().equals(c) -> new Expr.Var(c);
+            case Expr.Call x -> new Expr.Call(x.name(), x.args().stream().map(a -> toVariable(a, c)).toList());
+            case Expr.Neg n -> new Expr.Neg(toVariable(n.operand(), c));
+            case Expr.Add a -> new Expr.Add(toVariable(a.left(), c), toVariable(a.right(), c));
+            case Expr.Sub s -> new Expr.Sub(toVariable(s.left(), c), toVariable(s.right(), c));
+            case Expr.Mul m -> new Expr.Mul(toVariable(m.left(), c), toVariable(m.right(), c), m.implicit());
+            case Expr.Div d -> new Expr.Div(toVariable(d.left(), c), toVariable(d.right(), c));
+            case Expr.Pow p -> new Expr.Pow(toVariable(p.base(), c), toVariable(p.exponent(), c));
+            default -> e;
+        };
+    }
+
     private static Rung rung(Level<?> level, Context<?> cx) {
         if (cx.wasApproximated()) return Rung.UP_TO_ERROR;
         return level.rounded() ? Rung.UP_TO_ERROR : Rung.EXACT;
     }
 
-    /** The pair's own name, where it has one: {@code ω = 1/0}, {@code -ω = -1/0}, {@code 0ω = 0/0}. */
-    private static <N> Optional<Expr> name(Value.Pair<N> pair, Level<N> level) {
+    /**
+     * The pair's own name, where it has one: {@code ω = 1/0}, {@code -ω = -1/0}, {@code 0ω = 0/0}, and
+     * {@code _n = n/-1}, with {@code -_n = -n/-1}.
+     */
+    private static <N> Optional<Expr> name(Value.Pair<N> pair, Level<N> level, Context<N> cx) {
+        if (level.real(pair.q()) && level.real(pair.p()) && level.exact(pair.q()).compareTo(BigDecimal.ONE.negate()) == 0) {
+            return switch (cx.written(pair.p())) {
+                case Expr.Num n -> Optional.of(new Expr.Under(n));
+                case Expr.Decimal d -> Optional.of(new Expr.Under(d));
+                case Expr.Neg(Expr.Num n) -> Optional.of(new Expr.Neg(new Expr.Under(n)));
+                case Expr.Neg(Expr.Decimal d) -> Optional.of(new Expr.Neg(new Expr.Under(d)));
+                default -> Optional.empty();
+            };
+        }
         if (level.signum(pair.q()) != 0 || !level.real(pair.p())) return Optional.empty();
         BigDecimal p = level.exact(pair.p());
         if (p.signum() == 0) return Optional.of(new Expr.Mul(Expr.Num.of(0), new Expr.Omega(), true));
@@ -197,6 +261,7 @@ public final class Analyzer {
             case Expr.Num n -> false;
             case Expr.Decimal d -> false;
             case Expr.Omega o -> false;
+            case Expr.Under u -> false;
         };
     }
 }

@@ -109,7 +109,7 @@ A quadratic with a pair for a coefficient has no graph yet either, since its `âˆ
 
 Where collecting the polynomial erases what was written: a term that cancels, a factor of one, `(-x)(-x)` as `x^2`, a
 power of zero. As in stages 1, 2 and 5 this is the Integer's regime, and keeping them is the invariant-tracking switch
-(stage 10+), not a ruling. The first form keeps what was written either way.
+(stage 11+), not a ruling. The first form keeps what was written either way.
 
 | input | forms | graph |
 |---|---|---|

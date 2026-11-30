@@ -23,7 +23,13 @@ public sealed interface Expr {
     /** {@code ω}. */
     record Omega() implements Expr {}
 
-    /** A named value other than {@code ω}: {@code i} or {@code e}. */
+    /**
+     * {@code _n}: the pair {@code n/-1}, as {@code _0} is {@code 0/-1}. {@code number} is the literal written after the
+     * {@code _}, a {@link Num} or a {@link Decimal}.
+     */
+    record Under(Expr number) implements Expr {}
+
+    /** A named value other than {@code ω}: {@code i}, {@code e} or {@code pi}. */
     record Named(String name) implements Expr {}
 
     record Var(String name) implements Expr {}
