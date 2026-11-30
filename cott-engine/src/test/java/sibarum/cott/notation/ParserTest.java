@@ -40,6 +40,35 @@ class ParserTest {
         return new Mul(a, b, true);
     }
 
+    private static Expr withLog(String s) {
+        return new Parser(Set.of("log"), Set.of()).expression(s);
+    }
+
+    @Test
+    void logWritesItsBaseAfterAnUnderscore() {
+        assertEquals(new Call("log_", List.of(n(2), n(8))), withLog("log_2(8)"));
+        assertEquals(new Call("log_", List.of(new Neg(n(1)), v("z"))), withLog("log_-1(z)"));
+        assertEquals(new Call("log_", List.of(new Expr.Named("i"), v("z"))), withLog("log_i(z)"));
+        assertEquals(new Call("log_", List.of(new Omega(), v("z"))), withLog("log_omega(z)"));
+        assertEquals(new Call("log_", List.of(new Add(n(1), new Expr.Named("i")), v("z"))), withLog("log_(1+i)(z)"));
+        assertEquals(new Call("log", List.of(n(2))), withLog("log(2)"));
+        // the _ is log's only after log: x_0 is still x times the pair _0
+        assertEquals(jux(v("x"), new Expr.Under(n(0))), withLog("x_0"));
+    }
+
+    @Test
+    void logBasePrintsAsWritten() {
+        for (String s : List.of("log_2(8)", "log_-1(z)", "log_i(z)", "log_ω(z)", "log_(1 + i)(z)", "3log_2(4)"))
+            assertEquals(s, Printer.print(withLog(s)));
+    }
+
+    @Test
+    void logBaseTakesOneArgumentAndABase() {
+        assertThrows(SyntaxException.class, () -> withLog("log_2(8, 3)"));
+        assertThrows(SyntaxException.class, () -> withLog("log_2 8"));
+        assertThrows(SyntaxException.class, () -> withLog("log_+(8)"));
+    }
+
     @Test
     void aPolynomial() {
         assertEquals(new Add(new Add(jux(n(2), new Pow(v("x"), n(2))), jux(n(4), v("x"))), n(2)),

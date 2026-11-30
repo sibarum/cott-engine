@@ -22,6 +22,11 @@ public final class Printer {
             case Expr.Var v -> v.name();
             // a square root, written only in a graph, never read: √8
             case Expr.Call c when c.name().equals("√") && c.args().size() == 1 -> "√" + wrap(c.args().getFirst(), ATOM);
+            // log_b(z), read as the call log_ of the base and the argument
+            case Expr.Call c when c.name().equals("log_") && c.args().size() == 2 ->
+                    "log_" + subscript(c.args().getFirst()) + "(" + print(c.args().get(1)) + ")";
+            // the natural logarithm inside a logarithm's coordinate, written only in an answer, never read: ln|25|
+            case Expr.Call c when c.name().equals("ln|") && c.args().size() == 1 -> "ln|" + print(c.args().getFirst()) + "|";
             case Expr.Call c -> c.name() + c.args().stream().map(Printer::print).collect(Collectors.joining(", ", "(", ")"));
             case Expr.Neg n -> "-" + wrap(n.operand(), SIGN);
             case Expr.Add a -> wrap(a.left(), SUM) + " + " + wrap(a.right(), PRODUCT);
@@ -37,6 +42,20 @@ public final class Printer {
                 yield juxtapose ? left + right : left + "·" + right;
             }
             case Expr.Pow p -> wrap(p.base(), ATOM) + "^" + wrap(p.exponent(), SIGN);
+        };
+    }
+
+    /** {@code log}'s base: a number, a name or {@code ω} as it is, a negative number after its sign, else bracketed. */
+    private static String subscript(Expr b) {
+        return switch (b) {
+            case Expr.Num n -> print(n);
+            case Expr.Decimal d -> print(d);
+            case Expr.Omega o -> print(o);
+            case Expr.Named n -> print(n);
+            case Expr.Var v -> print(v);
+            case Expr.Neg(Expr.Num n) -> "-" + print(n);
+            case Expr.Neg(Expr.Decimal d) -> "-" + print(d);
+            default -> "(" + print(b) + ")";
         };
     }
 

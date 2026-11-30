@@ -36,6 +36,7 @@ final class Power implements Operation {
         Value<N> power = switch (operands.get(0)) {
             case Value.Num<N>(N a) -> new Value.Num<>(raise(a, n, l));
             case Value.Pair<N>(N p, N q) -> new Value.Pair<>(raise(p, n, l), raise(q, n, l));
+            case Value.Log<N> x -> throw Refusal.notYet("a logarithm to a power, a product of logarithms,");
         };
         cx.rewrite("power", power);
         return power;

@@ -28,6 +28,8 @@ final class Divide implements Operation {
     @Override
     public <N> Value<N> apply(Expr node, List<Value<N>> operands, Context<N> cx) {
         var l = cx.level();
+        if (operands.get(0) instanceof Value.Log<N> || operands.get(1) instanceof Value.Log<N>)
+            return Logs.divide(operands.get(0), operands.get(1), cx);
         Value<N> quotient = Ratios.divide(Ratios.pair(operands.get(0), l), Ratios.pair(operands.get(1), l), l);
         cx.rewrite("divide", quotient);
         return quotient;

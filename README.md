@@ -31,7 +31,9 @@ gives the graph of a polynomial or a quotient of polynomials in one variable: it
 asymptotes, and where its value is a pair over 0, a blow-up (`1/x` at 0) or a hole (`x/x` at 0). `i` is the complex pair
 `q + pi`: `(1 + 2i)(3 + 4i)` is `-5 + 10i`, and a quotient with `i` stays a pair, `(3 + 4i)/(1 + 2i)`. `cos`, `sin` and
 `e^t` count in turns by default (`e = 1`; `e = b` changes the unit) and answer with an exact point on the circle:
-`cos(1/4)` is `0/2`, and `cos(1/6)` is a pair within 16 digits of `1/2`.
+`cos(1/4)` is `0/2`, and `cos(1/6)` is a pair within 16 digits of `1/2`. `log_b(z)` is the logarithm as a pair, a
+scale and a turn, each over the base's unit and kept as written: `log_4(8)` has the scale `ln|64|/ln|16|`, whose ratio
+is `3/2`. `log(z)` and `ln(z)` take the base `e = b` sets.
 A quotient is an unreduced pair, `2/4`, shown with its name where it has one and its ray and ratio. Everything else is
 refused with a reason. Each stage's tests are Markdown tables in `cott-engine/src/test/resources/tables`, meant to be read.
 

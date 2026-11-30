@@ -144,6 +144,7 @@ final class Trig {
                 if (!l.real(n)) throw new Refusal("a turn with i in it is not in the engine yet");
                 yield fraction(l.exact(n));
             }
+            case Value.Log<N> x -> throw Refusal.notYet("a turn that is a logarithm");
             case Value.Pair<N>(N p, N q) -> {
                 if (!l.real(p) || !l.real(q)) throw new Refusal("a turn with i in it is not in the engine yet");
                 BigInteger[] top = fraction(l.exact(p)), bottom = fraction(l.exact(q));
@@ -169,6 +170,7 @@ final class Trig {
                 if (!l.real(n)) throw new Refusal("a turn with i in it is not in the engine yet");
                 yield l.approximate(n);
             }
+            case Value.Log<N> log -> throw Refusal.notYet("a turn that is a logarithm");
             case Value.Pair<N>(N p, N q) -> {
                 if (!l.real(p) || !l.real(q)) throw new Refusal("a turn with i in it is not in the engine yet");
                 if (l.approximate(q) == 0) throw new Refusal("a turn over 0 is not a turn");

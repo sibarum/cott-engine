@@ -26,6 +26,7 @@ final class Add implements Operation {
     public <N> Value<N> apply(Expr node, List<Value<N>> operands, Context<N> cx) {
         Value<N> a = operands.get(0), b = operands.get(1);
         var l = cx.level();
+        if (a instanceof Value.Log<N> || b instanceof Value.Log<N>) return Logs.add(a, b, false);
         Value<N> sum = a instanceof Value.Num<N>(N x) && b instanceof Value.Num<N>(N y)
                 ? new Value.Num<>(l.add(x, y))
                 : Ratios.plus(Ratios.pair(a, l), Ratios.pair(b, l), l);

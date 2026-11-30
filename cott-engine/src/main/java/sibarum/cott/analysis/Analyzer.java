@@ -58,6 +58,18 @@ public final class Analyzer {
                     });
                     (level instanceof GaussianLevel<?> g ? complexDecimal(pair, g) : decimal(pair, level)).ifPresent(approximations::add);
                 }
+                case Value.Log<N>(Value.Coordinate scale, Value.Coordinate turn) -> {
+                    forms.add(new Form("scale", LogReadings.written(scale), Rung.EXACT));
+                    forms.add(new Form("turn", LogReadings.written(turn), Rung.EXACT));
+                    LogReadings.ratio(scale).ifPresent(r ->
+                            projections.add(new Projection("scale ratio", LogReadings.written(r), Rung.QUOTIENT)));
+                    LogReadings.ratio(turn).ifPresent(r ->
+                            projections.add(new Projection("turn ratio", LogReadings.written(r), Rung.QUOTIENT)));
+                    LogReadings.decimal(scale, level.digits()).ifPresent(d -> approximations.add(new Approximation(
+                            "scale", d.digits(), d.value(), 0, d.exact() ? Rung.EXACT : Rung.UP_TO_ERROR)));
+                    LogReadings.decimal(turn, level.digits()).ifPresent(d -> approximations.add(new Approximation(
+                            "turn", d.digits(), d.value(), 0, d.exact() ? Rung.EXACT : Rung.UP_TO_ERROR)));
+                }
             }
         } else {
             Set<String> free = Substitution.free(cx.current());

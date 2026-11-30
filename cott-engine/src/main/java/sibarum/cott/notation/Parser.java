@@ -50,7 +50,7 @@ public final class Parser {
     /** The named values, keywords wherever they are written: never split, never defined but by {@code e = b}. */
     static final Set<String> CONSTANTS = Set.of("omega", "pi", "e", "i");
 
-    enum Kind { NUMBER, DECIMAL, UNDER, WORD, NAME, OMEGA, PLUS, MINUS, TIMES, DIVIDE, CARET, LPAREN, RPAREN, COMMA, EQUALS, EQUATION, END }
+    enum Kind { NUMBER, DECIMAL, UNDER, SUBSCRIPT, WORD, NAME, OMEGA, PLUS, MINUS, TIMES, DIVIDE, CARET, LPAREN, RPAREN, COMMA, EQUALS, EQUATION, END }
 
     record Token(Kind kind, String text, int pos) {}
 
@@ -63,6 +63,12 @@ public final class Parser {
             char c = s.charAt(i);
             if (Character.isWhitespace(c)) { i++; continue; }
             int start = i;
+            // log_b: a _ right after a run of letters ending in log writes the base, not a pair n/-1
+            if (c == '_' && !out.isEmpty() && out.getLast().kind() == Kind.WORD && out.getLast().text().endsWith("log")
+                    && out.getLast().pos() + out.getLast().text().length() == i) {
+                out.add(new Token(Kind.SUBSCRIPT, "_", i++));
+                continue;
+            }
             boolean under = c == '_';
             if (under && (i + 1 == s.length() || !Character.isDigit(s.charAt(i + 1))))
                 throw new SyntaxException("_ is written before a number: _0, _1, _2", i);
@@ -341,6 +347,18 @@ public final class Parser {
             return base;
         }
 
+        /** {@code log}'s base, after the {@code _}: a number, a name, {@code ω}, or an expression in brackets. */
+        private Expr subscript() {
+            Token t = peek();
+            boolean ok = switch (t.kind()) {
+                case NUMBER, DECIMAL, OMEGA, LPAREN -> true;
+                case NAME -> CONSTANTS.contains(t.text()) || !functions.contains(t.text());
+                default -> false;
+            };
+            if (!ok) throw new SyntaxException("log_ is written before its base: log_2(8), log_i(z), log_(1 + i)(z)", t.pos());
+            return primary();
+        }
+
         private boolean startsPrimary() {
             return switch (peek().kind()) {
                 case NUMBER, DECIMAL, UNDER, NAME, OMEGA, LPAREN -> true;
@@ -360,6 +378,15 @@ public final class Parser {
                     if (t.text().equals("omega")) yield new Expr.Omega();
                     if (CONSTANTS.contains(t.text())) yield new Expr.Named(t.text());
                     if (!functions.contains(t.text())) yield new Expr.Var(t.text());
+                    if (t.text().equals("log") && accept(Kind.SUBSCRIPT)) {
+                        Expr base = accept(Kind.MINUS) ? new Expr.Neg(subscript()) : subscript();
+                        expect(Kind.LPAREN, "'(' after log's base: log_2(8)");
+                        Expr argument = additive();
+                        if (peek().kind() == Kind.COMMA)
+                            throw new SyntaxException("log_b takes one argument", peek().pos());
+                        expect(Kind.RPAREN, "')'");
+                        yield new Expr.Call("log_", List.of(base, argument));
+                    }
                     if (peek().kind() != Kind.LPAREN)
                         throw new SyntaxException("function '" + t.text() + "' needs its arguments", peek().pos());
                     next();

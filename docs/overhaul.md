@@ -317,6 +317,28 @@ What stage 10 settled (answering questions 2 and 3):
 - `sqrt(a)` is `a^(1/2)`: `^` applied to `a` and the pair `1/2`, kept as written. Both are refused until `^` takes a
   pair exponent.
 
+What stage 11 settled (the logarithm; James's answers of 2026-11-30):
+
+- `log_b(z)` is cott-lean's `logBase`: the pair `(scale ÷ scale unit, turn ÷ turn unit)`, with `L(q + pi) = (ln N : 1,
+  turn : 1)` and `N = p² + q²`. `log(z)` and `ln(z)` are `log_e(z)`, `e` being the base `e = b` set (`1` over Integer
+  and Decimal, so every scale is over `0`; the classical `e` over IEEE). `log_e(z)` is `log(z)`.
+- The base after `log_` is a number, a name, `ω` or a bracketed expression: `log_2`, `log_-1`, `log_i`, `log_(1 + i)`.
+  `1`, `-1`, `i`, `0`, `ω` and `e` name `Base`s by their units, as `e = b` does; any other value is its own `L`
+  (`Base.ofPoint`). The `_` is log's only right after `log`, so `x_0` is still `x·_0`. `log(a, b)` is refused.
+- The answer is kept as written, with no step for the logarithm itself. A new value, `Value.Log`, holds two
+  coordinates, each a ratio of reals kept as written (`LogTerm`: rational coefficients over `ln N`, a point's turn and
+  `π`). They are the `scale` and `turn` forms, written with `ln|N|` and `turn(3 + 4i)` so as not to read as `log(z)`.
+  A turn is exact at the eighths and an atom elsewhere. `log(0)` is `Lzero`, `-1/0` with turn `0/1`.
+- Each coordinate's ratio projection is exact where the top is a rational multiple of the bottom. Each `ln N` is
+  written over a coprime basis of the integers in it, found by gcds, with no factoring, so `log_4(8)` has ratio `3/2`
+  and `log_2(3)` has none. The decimal approximation comes from the ratio, or else from doubles (`atan2/2π` for a
+  turn). Over IEEE the classical `e`'s turn unit is `1 : 2π`, with `π` an atom.
+- There is no separate log arithmetic: `L` has its own `+` (`Lmul`, each coordinate a fraction `+`) and its own
+  sign. A number or a ratio pair times `L` multiplies each coordinate by the pair's `×`. `L / k` turns `k` over. `log`
+  of a ratio pair `a/b` is `L(a) − L(b)`, which gives `Lomega` for `1/0`. The sign, the multiple and `L(a/b)` are
+  uncited. `L × L` has no Lean definition and is refused (James: "refuse it for now"). So are `L + n`, `n / L`, `L^n`,
+  a log as a turn, and the log of a log.
+
 ### Stages
 
 | stage | adds | done when |
@@ -332,7 +354,8 @@ What stage 10 settled (answering questions 2 and 3):
 | 8 ✓ | `i` | its table passes |
 | 9 ✓ | trig in turns with `e = b` | its table passes |
 | 10 ✓ | `_n`, named values and built-in names as keywords, `sqrt` | its table passes |
-| 11+ | logarithms, then zero-scale values | one at a time, as before |
+| 11 ✓ | the logarithm, `log_b(z)`, `log`, `ln`, and `L`'s own `+` and multiple | its table passes |
+| 12+ | zero-scale values | one at a time, as before |
 
 ---
 

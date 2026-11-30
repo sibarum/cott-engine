@@ -31,6 +31,7 @@ final class Negate implements Operation {
         Value<N> negated = switch (operands.getFirst()) {
             case Value.Num<N>(N x) -> new Value.Num<>(l.neg(x));
             case Value.Pair<N> x -> Ratios.neg(x, l);
+            case Value.Log<N> x -> Logs.neg(x);
         };
         cx.rewrite("negate", negated);
         return negated;

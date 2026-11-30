@@ -192,6 +192,7 @@ public final class Polynomial<N> {
         return switch (a) {
             case Value.Num<N>(N x) -> new Value.Num<>(l.neg(x));
             case Value.Pair<N> p -> Ratios.neg(p, l);
+            case Value.Log<N> x -> throw Refusal.notYet("a logarithm in a polynomial");
         };
     }
 
@@ -200,6 +201,7 @@ public final class Polynomial<N> {
         return switch (c) {
             case Value.Num<N>(N x) -> l.signum(x) == 0;
             case Value.Pair<N>(N p, N q) -> l.signum(p) == 0 && l.signum(q) != 0;
+            case Value.Log<N> x -> false;
         };
     }
 
@@ -372,6 +374,7 @@ public final class Polynomial<N> {
         return switch (v) {
             case Value.Num<N>(N x) -> l.approximate(x);
             case Value.Pair<N>(N p, N q) -> l.approximate(p) / l.approximate(q);
+            case Value.Log<N> x -> Double.NaN;
         };
     }
 
@@ -513,6 +516,7 @@ public final class Polynomial<N> {
             double approx = switch (value) {
                 case Value.Num<N>(N a) -> cx.level().approximate(a);
                 case Value.Pair<N>(N p, N q) -> cx.level().approximate(p) / cx.level().approximate(q);
+                case Value.Log<N> log -> Double.NaN;
             };
             return new Coordinate(Optional.of(cx.written(value)), approx, rung);
         } catch (Refusal | sibarum.cott.number.LimitExceeded refused) {
@@ -524,6 +528,7 @@ public final class Polynomial<N> {
         double approx = switch (v) {
             case Value.Num<N>(N x) -> l.approximate(x);
             case Value.Pair<N>(N p, N q) -> l.approximate(p) / l.approximate(q);
+            case Value.Log<N> x -> Double.NaN;
         };
         return new Coordinate(Optional.of(cx.written(v)), approx, rung);
     }

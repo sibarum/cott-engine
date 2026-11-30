@@ -47,6 +47,7 @@ public final class Evaluator<N> {
             case Expr.Under u -> eval(u.number()).map(n -> switch (n) {
                 case Value.Num<N>(N x) -> new Value.Pair<>(x, cx.level().neg(cx.level().one()));
                 case Value.Pair<N> p -> throw new IllegalStateException("_ is written before a number");
+                case Value.Log<N> p -> throw new IllegalStateException("_ is written before a number");
             });
             case Expr.Named n -> {
                 // i is C(1, 0), over the complex pairs a line with i in it is evaluated in
@@ -72,6 +73,30 @@ public final class Evaluator<N> {
             case Expr.Call c when c.name().equals("sqrt") -> {
                 if (c.args().size() != 1) throw new Refusal("sqrt takes one argument");
                 yield sqrt(c);
+            }
+            case Expr.Call c when c.name().equals("log") || c.name().equals("ln") -> {
+                if (c.args().size() != 1)
+                    throw new Refusal(c.name() + " takes one argument; a base is written log_b(z)");
+                yield log(c.args().getFirst(), 0, Logs.units(cx.base(), cx));
+            }
+            case Expr.Call c when c.name().equals(Builtins.LOG_BASE) -> {
+                Expr b = c.args().get(0);
+                // log_e is log: e is the base e = b set
+                Optional<Base> named = Base.named(b).map(n -> n == Base.E ? cx.base() : n);
+                Value.Log<N> units;
+                if (named.isPresent()) units = Logs.units(named.get(), cx);
+                else {
+                    Optional<Value<N>> base;
+                    cx.enter(0);
+                    try {
+                        base = eval(b);
+                    } finally {
+                        cx.leave();
+                    }
+                    if (base.isEmpty()) yield base;
+                    units = Logs.of(base.get(), cx);
+                }
+                yield log(c.args().get(1), 1, units);
             }
             case Expr.Call c when Builtins.NAMES.contains(c.name()) -> throw Refusal.notYet(c.name() + "(…)");
             case Expr.Pow p when Trig.isExp(p) -> builtin("exp", p.exponent(), 1);
@@ -104,6 +129,21 @@ public final class Evaluator<N> {
         Value<N> value = Trig.apply(name, turn.get(), cx);
         cx.rewrite(name, value);
         return Optional.of(value);
+    }
+
+    /**
+     * {@code log_b(z)}, the argument at operand {@code at}, with the base's {@code units}: the pair {@link Logs#logBase},
+     * kept as written. {@code log(z)} and {@code ln(z)} are {@code log_e(z)}, with {@code e} as {@code e = b} set it.
+     */
+    private Optional<Value<N>> log(Expr argument, int at, Value.Log<N> units) {
+        Optional<Value<N>> z;
+        cx.enter(at);
+        try {
+            z = eval(argument);
+        } finally {
+            cx.leave();
+        }
+        return z.map(v -> Logs.logBase(v, units, cx));
     }
 
     /**

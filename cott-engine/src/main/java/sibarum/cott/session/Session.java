@@ -140,6 +140,7 @@ public final class Session {
             return switch (v.get()) {
                 case Value.Num<Double>(Double n) -> n;
                 case Value.Pair<Double>(Double p, Double q) -> q == 0 ? Double.NaN : p / q;
+                case Value.Log<Double> x -> Double.NaN;
             };
         } catch (Refusal | LimitExceeded refused) {
             return Double.NaN;

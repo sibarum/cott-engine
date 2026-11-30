@@ -4,7 +4,8 @@ import java.util.Set;
 
 /**
  * The functions the engine has built in. Each is a keyword: it is read as a call wherever it is written, and its name
- * cannot be defined. Only {@link #TURNS} and {@code sqrt} are evaluated so far; the rest are read and refused, so that
+ * cannot be defined. Only {@link #TURNS}, {@code sqrt}, {@code log} and {@code ln} are evaluated so far; the rest are
+ * read and refused, so that
  * what they mean is fixed before they are built, and {@code tan(x)} is never read as {@code t·a·n·(x)}.
  */
 public final class Builtins {
@@ -13,6 +14,12 @@ public final class Builtins {
 
     /** The functions of a turn, evaluated by {@link Trig}. */
     public static final Set<String> TURNS = Set.of("cos", "sin");
+
+    /**
+     * {@code log_b(z)}, read as a call of this name with the base and then the argument. The name is the parser's: it
+     * is never typed as one, and {@code log_} is written {@code log_b(z)}.
+     */
+    public static final String LOG_BASE = "log_";
 
     public static final Set<String> NAMES = Set.of(
             "cos", "sin", "tan", "sec", "csc", "cot",

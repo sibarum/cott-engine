@@ -36,14 +36,20 @@ public enum Base {
 
     /** The base {@code e = b} names, or refused where {@code b} names none. */
     public static Base of(Expr b) {
-        return switch (b) {
+        return named(b).orElseThrow(() ->
+                new Refusal("e = " + Printer.print(b) + " is not a base: a base is 1, -1, i, 0, ω or e"));
+    }
+
+    /** The base {@code b} names as written, or empty where it names none. */
+    static Optional<Base> named(Expr b) {
+        return Optional.ofNullable(switch (b) {
             case Expr.Num n when n.value().equals(BigInteger.ONE) -> ONE;
             case Expr.Num n when n.value().signum() == 0 -> ZERO;
             case Expr.Neg(Expr.Num n) when n.value().equals(BigInteger.ONE) -> NEG_ONE;
             case Expr.Named n when n.name().equals("i") -> I;
             case Expr.Named n when n.name().equals("e") -> E;
             case Expr.Omega o -> OMEGA;
-            default -> throw new Refusal("e = " + Printer.print(b) + " is not a base: a base is 1, -1, i, 0, ω or e");
-        };
+            default -> null;
+        });
     }
 }
