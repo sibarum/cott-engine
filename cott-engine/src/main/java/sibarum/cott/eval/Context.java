@@ -111,7 +111,26 @@ public final class Context<N> {
             case Value.Num<N>(N n) -> written(n);
             case Value.Pair<N>(N p, N q) -> new Expr.Div(written(p), written(q));
             case Value.Log<N> l -> throw new IllegalStateException("a logarithm is kept as written");
+            case Value.ZeroOrder<N> z -> written(z);
         };
+    }
+
+    /**
+     * {@code c·0^(a/b)}: the order as the pair it is, never reduced, and the coefficient left off where it is {@code 1}
+     * and written as a sign where it is {@code −1}.
+     */
+    public Expr written(Value.ZeroOrder<N> z) {
+        Expr power = new Expr.Pow(Expr.Num.of(0), new Expr.Div(integer(z.a()), integer(z.b())));
+        if (z.coefficient() instanceof Value.Num<N>(N c) && level.real(c)) {
+            java.math.BigDecimal x = level.exact(c);
+            if (x.compareTo(java.math.BigDecimal.ONE) == 0) return power;
+            if (x.compareTo(java.math.BigDecimal.ONE.negate()) == 0) return new Expr.Neg(power);
+        }
+        return new Expr.Mul(written(z.coefficient()), power, false);
+    }
+
+    private static Expr integer(java.math.BigInteger n) {
+        return n.signum() < 0 ? new Expr.Neg(new Expr.Num(n.negate())) : new Expr.Num(n);
     }
 
     /** A number in the notation, as its number type writes it. */

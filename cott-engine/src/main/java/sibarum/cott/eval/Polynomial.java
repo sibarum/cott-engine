@@ -107,6 +107,8 @@ public final class Polynomial<N> {
             case Expr.Pow p -> {
                 Collected<N> base = collect(p.base(), v, l), exponent = collect(p.exponent(), v, l);
                 if (base == null || exponent == null || exponent.quotient() || exponent.top.degree() > 0) yield null;
+                // a pair exponent, 0^(1/2) among them, is no polynomial: left as written
+                if (exponent.top.coefficient(0) instanceof Value.Pair<N>) yield null;
                 BigInteger n = whole(exponent.top.coefficient(0), l);
                 int degree = Math.max(base.top.degree(), base.bottom == null ? 0 : base.bottom.degree());
                 if (n.compareTo(BigInteger.valueOf(MAX_DEGREE)) > 0 || degree * n.longValue() > MAX_DEGREE) yield null;
@@ -193,6 +195,7 @@ public final class Polynomial<N> {
             case Value.Num<N>(N x) -> new Value.Num<>(l.neg(x));
             case Value.Pair<N> p -> Ratios.neg(p, l);
             case Value.Log<N> x -> throw Refusal.notYet("a logarithm in a polynomial");
+            case Value.ZeroOrder<N> z -> throw Refusal.notYet("a zero order in a polynomial");
         };
     }
 
@@ -202,6 +205,7 @@ public final class Polynomial<N> {
             case Value.Num<N>(N x) -> l.signum(x) == 0;
             case Value.Pair<N>(N p, N q) -> l.signum(p) == 0 && l.signum(q) != 0;
             case Value.Log<N> x -> false;
+            case Value.ZeroOrder<N> z -> false;
         };
     }
 
@@ -375,6 +379,7 @@ public final class Polynomial<N> {
             case Value.Num<N>(N x) -> l.approximate(x);
             case Value.Pair<N>(N p, N q) -> l.approximate(p) / l.approximate(q);
             case Value.Log<N> x -> Double.NaN;
+            case Value.ZeroOrder<N> z -> Double.NaN;
         };
     }
 
@@ -517,6 +522,7 @@ public final class Polynomial<N> {
                 case Value.Num<N>(N a) -> cx.level().approximate(a);
                 case Value.Pair<N>(N p, N q) -> cx.level().approximate(p) / cx.level().approximate(q);
                 case Value.Log<N> log -> Double.NaN;
+                case Value.ZeroOrder<N> z -> Double.NaN;
             };
             return new Coordinate(Optional.of(cx.written(value)), approx, rung);
         } catch (Refusal | sibarum.cott.number.LimitExceeded refused) {
@@ -529,6 +535,7 @@ public final class Polynomial<N> {
             case Value.Num<N>(N x) -> l.approximate(x);
             case Value.Pair<N>(N p, N q) -> l.approximate(p) / l.approximate(q);
             case Value.Log<N> x -> Double.NaN;
+            case Value.ZeroOrder<N> z -> Double.NaN;
         };
         return new Coordinate(Optional.of(cx.written(v)), approx, rung);
     }

@@ -1,5 +1,6 @@
 package sibarum.cott.value;
 
+import java.math.BigInteger;
 import java.util.Objects;
 
 /**
@@ -37,6 +38,22 @@ public sealed interface Value<N> {
         public Log {
             Objects.requireNonNull(scale);
             Objects.requireNonNull(turn);
+        }
+    }
+
+    /**
+     * A coefficient and an order of zero, cott-lean's {@code Z(c, (a, b))} ({@code CottLean/T/ZeroScale.lean},
+     * {@code T/ZeroOver.lean}): the value {@code c·0^(a/b)}. The coefficient is a number or a ratio pair of the number
+     * type ({@code ZOver}); the order is an unquotiented pair of integers, so {@code (2, 4)} is not {@code (1, 2)}, and
+     * {@code b} may be {@code 0}: {@code 0^ω} is the order {@code (1, 0)}, {@code 0^Ω} the order {@code (0, 0)}.
+     */
+    record ZeroOrder<N>(Value<N> coefficient, BigInteger a, BigInteger b) implements Value<N> {
+        public ZeroOrder {
+            Objects.requireNonNull(coefficient);
+            Objects.requireNonNull(a);
+            Objects.requireNonNull(b);
+            if (!(coefficient instanceof Num<N> || coefficient instanceof Pair<N>))
+                throw new IllegalArgumentException("a coefficient is a number or a ratio pair");
         }
     }
 

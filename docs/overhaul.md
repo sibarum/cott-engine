@@ -339,6 +339,26 @@ What stage 11 settled (the logarithm; James's answers of 2026-11-30):
   uncited. `L × L` has no Lean definition and is refused (James: "refuse it for now"). So are `L + n`, `n / L`, `L^n`,
   a log as a turn, and the log of a log.
 
+What stage 12 settled (orders of zero; James's answers of 2026-11-30):
+
+- `0^(a/b)` with a pair exponent is cott-lean's `zeroPow`, `Z(1, (a, b))`: a coefficient and an order of zero, the
+  order an unquotiented pair of integers, `ω` and `Ω` included. `ω^(a/b)` is `Z(1, (−a, b))` (`monoPow`). Only a pair
+  exponent makes one: `0^2` is still the ratio pair's power, and no literal `0` is read as `1·0¹` (`germ` is not used).
+  `sqrt(0)` is `0^(1/2)`. A new value, `Value.ZeroOrder`, holds the coefficient, a number or a ratio pair of the number
+  type (`ZOver`), and the order.
+- Its product is `Z`'s: coefficients multiply in the engine's own arithmetic, orders add with fraction `+`, never
+  reduced, so `0^(1/2)·0^(1/2)` is `0^(4/4)` and `0^ω·0^ω` is `0^(0/0)`. A number `k` is `Z(k, 0)`, the sign is in the
+  coefficient (`−0 = (−1)·0`), a whole power is the product (`Z.pow_def`), and a pair power multiplies the order
+  coordinatewise on a coefficient of `1` (`monoPow`).
+- It is written `c·0^(a/b)`, the order always as a pair. Its forms are `coefficient` and `order`, and its projections
+  cott-lean's two quotients, `ratio` and `direction`. It has no decimal.
+- **Nothing is refused** (James: "Nothing should ever be refused. It just doesn't evaluate/simplify."). A zero order
+  has no sum or quotient in cott-lean yet, so `+`, `−` and `/` with one, a coefficient other than `1` to a pair power,
+  and a zero order as an exponent, a turn or a logarithm's argument are left as written: the operation stands with its
+  operands' values in it, and the line has no value, as with a free variable (`Unevaluated`). A pair exponent in an
+  expression with a free variable no longer refuses the line, so `x^(1/2)` is left as written. The refusals of earlier
+  stages that only mean "not built yet" are still to be converted.
+
 ### Stages
 
 | stage | adds | done when |
@@ -355,7 +375,8 @@ What stage 11 settled (the logarithm; James's answers of 2026-11-30):
 | 9 ✓ | trig in turns with `e = b` | its table passes |
 | 10 ✓ | `_n`, named values and built-in names as keywords, `sqrt` | its table passes |
 | 11 ✓ | the logarithm, `log_b(z)`, `log`, `ln`, and `L`'s own `+` and multiple | its table passes |
-| 12+ | zero-scale values | one at a time, as before |
+| 12 ✓ | orders of zero, `0^(a/b)`: `Z`'s product, powers and readings; no rule is left as written | its table passes |
+| 13+ | the residual, `Z`'s logarithm `E`, the rest of the zero files | one at a time, as before |
 
 ---
 

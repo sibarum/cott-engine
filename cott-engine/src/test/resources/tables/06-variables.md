@@ -160,7 +160,6 @@ Refused.
 | f(x) = f(x) + 1 | refused: f is defined in terms of itself |
 | h(x, y) = x + y; h(1) | refused: h takes 2 arguments |
 | x^-1 | refused: a negative exponent is not in the engine yet |
-| x^(1/2) | refused: an exponent that is a pair is not in the engine yet |
 | x^2 + y^2 == 1 | refused: equations are not in the engine yet |
 | i = 2 | refused: 'i' |
 

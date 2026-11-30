@@ -28,6 +28,11 @@ final class Multiply implements Operation {
     public <N> Value<N> apply(Expr node, List<Value<N>> operands, Context<N> cx) {
         Value<N> a = operands.get(0), b = operands.get(1);
         var l = cx.level();
+        if (Zeros.involved(a, b)) {
+            Value<N> product = Zeros.multiply(a, b, cx);
+            cx.rewrite("multiply", product);
+            return product;
+        }
         if (a instanceof Value.Log<N> || b instanceof Value.Log<N>) return Logs.multiply(a, b, cx);
         Value<N> product = a instanceof Value.Num<N>(N x) && b instanceof Value.Num<N>(N y)
                 ? new Value.Num<>(l.mul(x, y))

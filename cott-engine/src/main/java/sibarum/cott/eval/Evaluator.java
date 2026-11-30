@@ -48,6 +48,7 @@ public final class Evaluator<N> {
                 case Value.Num<N>(N x) -> new Value.Pair<>(x, cx.level().neg(cx.level().one()));
                 case Value.Pair<N> p -> throw new IllegalStateException("_ is written before a number");
                 case Value.Log<N> p -> throw new IllegalStateException("_ is written before a number");
+                case Value.ZeroOrder<N> p -> throw new IllegalStateException("_ is written before a number");
             });
             case Expr.Named n -> {
                 // i is C(1, 0), over the complex pairs a line with i in it is evaluated in
@@ -94,7 +95,9 @@ public final class Evaluator<N> {
                         cx.leave();
                     }
                     if (base.isEmpty()) yield base;
-                    units = Logs.of(base.get(), cx);
+                    Optional<Value.Log<N>> of = attempt(() -> Logs.of(base.get(), cx));
+                    if (of.isEmpty()) yield Optional.empty();
+                    units = of.get();
                 }
                 yield log(c.args().get(1), 1, units);
             }
@@ -126,9 +129,11 @@ public final class Evaluator<N> {
             cx.leave();
         }
         if (turn.isEmpty()) return turn;
-        Value<N> value = Trig.apply(name, turn.get(), cx);
-        cx.rewrite(name, value);
-        return Optional.of(value);
+        return attempt(() -> {
+            Value<N> value = Trig.apply(name, turn.get(), cx);
+            cx.rewrite(name, value);
+            return value;
+        });
     }
 
     /**
@@ -143,7 +148,7 @@ public final class Evaluator<N> {
         } finally {
             cx.leave();
         }
-        return z.map(v -> Logs.logBase(v, units, cx));
+        return z.flatMap(v -> attempt(() -> Logs.logBase(v, units, cx)));
     }
 
     /**
@@ -161,7 +166,7 @@ public final class Evaluator<N> {
         if (a.isEmpty()) return a;
         var l = cx.level();
         Value<N> half = new Value.Pair<>(l.one(), l.add(l.one(), l.one()));
-        return Optional.of(Operations.get("^").orElseThrow().apply(c, List.of(a.get(), half), cx));
+        return attempt(() -> Operations.get("^").orElseThrow().apply(c, List.of(a.get(), half), cx));
     }
 
     private Optional<Value<N>> apply(Expr e, Operations.Node node) {
@@ -180,6 +185,15 @@ public final class Evaluator<N> {
                 cx.leave();
             }
         }
-        return free ? Optional.empty() : Optional.of(op.apply(e, operands, cx));
+        return free ? Optional.empty() : attempt(() -> op.apply(e, operands, cx));
+    }
+
+    /** An operation's value, or empty where it has no rule for its operands and is left as written. */
+    private static <V> Optional<V> attempt(java.util.function.Supplier<V> operation) {
+        try {
+            return Optional.of(operation.get());
+        } catch (Unevaluated noRule) {
+            return Optional.empty();
+        }
     }
 }

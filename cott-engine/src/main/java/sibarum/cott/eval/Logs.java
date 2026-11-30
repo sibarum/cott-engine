@@ -67,6 +67,7 @@ public final class Logs {
             case Value.Num<N>(N n) -> point(n, cx);
             case Value.Pair<N>(N a, N b) -> plus(point(a, cx), neg(point(b, cx)));
             case Value.Log<N> l -> throw Refusal.notYet("the logarithm of a logarithm");
+            case Value.ZeroOrder<N> zero -> throw new Unevaluated();
         };
     }
 
@@ -150,6 +151,7 @@ public final class Logs {
 
     /** {@code a + b} or {@code a − b} with a logarithm on either side: two logarithms only. */
     static <N> Value<N> add(Value<N> a, Value<N> b, boolean minus) {
+        if (Zeros.involved(a, b)) throw new Unevaluated();
         if (!(a instanceof Value.Log<N> x) || !(b instanceof Value.Log<N> y))
             throw Refusal.notYet("a logarithm " + (minus ? "and a number subtracted" : "and a number added"));
         return plus(x, minus ? neg(y) : y);
@@ -163,6 +165,7 @@ public final class Logs {
 
     /** {@code a / b}: a logarithm over a number or a ratio pair. */
     static <N> Value<N> divide(Value<N> a, Value<N> b, Context<N> cx) {
+        if (Zeros.involved(a, b)) throw new Unevaluated();
         if (!(a instanceof Value.Log<N> x)) throw Refusal.notYet("a number over a logarithm");
         if (b instanceof Value.Log<N>) throw Refusal.notYet("a logarithm over a logarithm");
         return over(x, b, cx);
@@ -174,6 +177,7 @@ public final class Logs {
             case Value.Num<N>(N n) -> new Rational[]{real(n, cx), Rational.ONE};
             case Value.Pair<N>(N a, N b) -> new Rational[]{real(a, cx), real(b, cx)};
             case Value.Log<N> l -> throw Refusal.notYet("a product of two logarithms");
+            case Value.ZeroOrder<N> z -> throw new Unevaluated();
         };
     }
 

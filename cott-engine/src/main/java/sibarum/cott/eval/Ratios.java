@@ -26,6 +26,7 @@ final class Ratios {
             case Value.Num<N>(N n) -> new Value.Pair<>(n, level.one());
             case Value.Pair<N> p -> p;
             case Value.Log<N> x -> throw Refusal.notYet("a logarithm beside a number");
+            case Value.ZeroOrder<N> z -> throw new Unevaluated();
         };
     }
 
