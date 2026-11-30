@@ -59,6 +59,17 @@ public sealed interface Value<N> {
     }
 
     /**
+     * The logarithm in base {@code 0} of a zero order, cott-lean's {@code E = log₀ Z} ({@code CottLean/T/ZeroAlgebra.lean}):
+     * {@code E(p, q) = q + log₀ p = q − 0·ln p}, kept as written and held by the value {@code of} whose logarithm it is.
+     * A number or a ratio pair is {@code of} at the order {@code 0/1}. {@code Z}'s product is its {@code +}.
+     */
+    record ZeroLog<N>(ZeroOrder<N> of) implements Value<N> {
+        public ZeroLog {
+            Objects.requireNonNull(of);
+        }
+    }
+
+    /**
      * A sum of zero orders, two or more, every term kept: no order is dropped, since dropping one is a quotient. Terms
      * whose orders are the same pair have been added, so each order is here once, and they stay in the order they
      * were written. A number or a ratio pair is a term at the order {@code 0/1}.

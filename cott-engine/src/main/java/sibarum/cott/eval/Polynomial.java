@@ -199,6 +199,7 @@ public final class Polynomial<N> {
             case Value.Num<N>(N x) -> new Value.Num<>(l.neg(x));
             case Value.Pair<N> p -> Ratios.neg(p, l);
             case Value.Log<N> x -> throw new Unevaluated();
+            case Value.ZeroLog<N> x0 -> throw new Unevaluated();
             case Value.ZeroOrder<N> z -> throw new Unevaluated();
             case Value.ZeroSum<N> zs -> throw new Unevaluated();
         };
@@ -210,6 +211,7 @@ public final class Polynomial<N> {
             case Value.Num<N>(N x) -> l.signum(x) == 0;
             case Value.Pair<N>(N p, N q) -> l.signum(p) == 0 && l.signum(q) != 0;
             case Value.Log<N> x -> false;
+            case Value.ZeroLog<N> x0 -> false;
             case Value.ZeroOrder<N> z -> false;
             case Value.ZeroSum<N> zs -> false;
         };
@@ -385,6 +387,7 @@ public final class Polynomial<N> {
             case Value.Num<N>(N x) -> l.approximate(x);
             case Value.Pair<N>(N p, N q) -> l.approximate(p) / l.approximate(q);
             case Value.Log<N> x -> Double.NaN;
+            case Value.ZeroLog<N> x0 -> Double.NaN;
             case Value.ZeroOrder<N> z -> Double.NaN;
             case Value.ZeroSum<N> zs -> Double.NaN;
         };
@@ -529,6 +532,7 @@ public final class Polynomial<N> {
                 case Value.Num<N>(N a) -> cx.level().approximate(a);
                 case Value.Pair<N>(N p, N q) -> cx.level().approximate(p) / cx.level().approximate(q);
                 case Value.Log<N> log -> Double.NaN;
+                case Value.ZeroLog<N> log0 -> Double.NaN;
                 case Value.ZeroOrder<N> z -> Double.NaN;
                 case Value.ZeroSum<N> zs -> Double.NaN;
             };
@@ -543,6 +547,7 @@ public final class Polynomial<N> {
             case Value.Num<N>(N x) -> l.approximate(x);
             case Value.Pair<N>(N p, N q) -> l.approximate(p) / l.approximate(q);
             case Value.Log<N> x -> Double.NaN;
+            case Value.ZeroLog<N> x0 -> Double.NaN;
             case Value.ZeroOrder<N> z -> Double.NaN;
             case Value.ZeroSum<N> zs -> Double.NaN;
         };

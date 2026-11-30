@@ -32,6 +32,7 @@ final class Negate implements Operation {
             case Value.Num<N>(N x) -> new Value.Num<>(l.neg(x));
             case Value.Pair<N> x -> Ratios.neg(x, l);
             case Value.Log<N> x -> Logs.neg(x);
+            case Value.ZeroLog<N> x -> throw new Unevaluated();
             case Value.ZeroOrder<N> z -> Zeros.neg(z, l);
             case Value.ZeroSum<N> s -> Zeros.negate(s, l);
         };

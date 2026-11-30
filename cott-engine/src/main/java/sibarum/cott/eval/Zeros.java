@@ -139,6 +139,7 @@ final class Zeros {
             case Value.Num<N> n -> new ZeroOrder<>(n, BigInteger.ZERO, BigInteger.ONE);
             case Value.Pair<N> p -> new ZeroOrder<>(p, BigInteger.ZERO, BigInteger.ONE);
             case Value.Log<N> x -> throw new Unevaluated();
+            case Value.ZeroLog<N> x0 -> throw new Unevaluated();
             case Value.ZeroSum<N> s -> throw new IllegalStateException("a sum is its terms");
         };
     }

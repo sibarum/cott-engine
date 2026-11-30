@@ -49,6 +49,7 @@ public final class Evaluator<N> {
                 case Value.Num<N>(N x) -> new Value.Pair<>(x, cx.level().neg(cx.level().one()));
                 case Value.Pair<N> p -> throw new IllegalStateException("_ is written before a number");
                 case Value.Log<N> p -> throw new IllegalStateException("_ is written before a number");
+                case Value.ZeroLog<N> p0 -> throw new IllegalStateException("_ is written before a number");
                 case Value.ZeroOrder<N> p -> throw new IllegalStateException("_ is written before a number");
                 case Value.ZeroSum<N> ps -> throw new IllegalStateException("_ is written before a number");
             });
@@ -80,6 +81,7 @@ public final class Evaluator<N> {
             case Expr.Call c when c.name().equals("log") || c.name().equals("ln") -> {
                 if (c.args().size() != 1)
                     throw new Refusal(c.name() + " takes one argument; a base is written log_b(z)");
+                if (cx.base() == Base.ZERO) yield zeroLog(c.args().getFirst(), 0);
                 Optional<Value.Log<N>> units = attempt(() -> Logs.units(cx.base(), cx));
                 yield units.isEmpty() ? arguments(c) : log(c.args().getFirst(), 0, units.get());
             }
@@ -87,6 +89,7 @@ public final class Evaluator<N> {
                 Expr b = c.args().get(0);
                 // log_e is log: e is the base e = b set
                 Optional<Base> named = Base.named(b).map(n -> n == Base.E ? cx.base() : n);
+                if (named.isPresent() && named.get() == Base.ZERO) yield zeroLog(c.args().get(1), 1);
                 Value.Log<N> units;
                 if (named.isPresent()) {
                     Optional<Value.Log<N>> of = attempt(() -> Logs.units(named.get(), cx));
@@ -102,6 +105,8 @@ public final class Evaluator<N> {
                         cx.leave();
                     }
                     if (base.isEmpty()) yield base;
+                    if (base.get() instanceof Value.Num<N>(N zero) && cx.level().real(zero) && cx.level().signum(zero) == 0)
+                        yield zeroLog(c.args().get(1), 1);
                     Optional<Value.Log<N>> of = attempt(() -> Logs.of(base.get(), cx));
                     if (of.isEmpty()) yield Optional.empty();
                     units = of.get();
@@ -156,6 +161,18 @@ public final class Evaluator<N> {
             cx.leave();
         }
         return z.flatMap(v -> attempt(() -> Logs.logBase(v, units, cx)));
+    }
+
+    /** {@code log_0(z)}, the argument at operand {@code at}: cott-lean's {@code E}, kept as written ({@link ZeroLogs}). */
+    private Optional<Value<N>> zeroLog(Expr argument, int at) {
+        Optional<Value<N>> z;
+        cx.enter(at);
+        try {
+            z = eval(argument);
+        } finally {
+            cx.leave();
+        }
+        return z.flatMap(v -> attempt(() -> ZeroLogs.of(v, cx)));
     }
 
     /**

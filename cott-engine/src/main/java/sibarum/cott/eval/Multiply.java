@@ -28,6 +28,7 @@ final class Multiply implements Operation {
     public <N> Value<N> apply(Expr node, List<Value<N>> operands, Context<N> cx) {
         Value<N> a = operands.get(0), b = operands.get(1);
         var l = cx.level();
+        if (a instanceof Value.ZeroLog<N> || b instanceof Value.ZeroLog<N>) return ZeroLogs.multiply(a, b, cx);
         if (Zeros.involved(a, b)) {
             Value<N> product = Zeros.multiply(a, b, cx);
             cx.rewrite("multiply", product);

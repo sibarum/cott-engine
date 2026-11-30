@@ -3,6 +3,7 @@ package sibarum.cott.analysis;
 import sibarum.cott.eval.Context;
 import sibarum.cott.notation.Expr;
 import sibarum.cott.number.Level;
+import sibarum.cott.value.LogTerm;
 import sibarum.cott.value.Rational;
 import sibarum.cott.value.Value;
 import sibarum.cott.value.Value.ZeroOrder;
@@ -44,6 +45,42 @@ final class ZeroReadings {
         if (z.a().signum() == 0) return Optional.empty();
         Value<N> c = z.a().signum() > 0 ? negate(z.coefficient(), cx.level()) : z.coefficient();
         return Optional.of(written(c, Rational.ZERO, cx));
+    }
+
+    /**
+     * {@code E(c, (a, b)) = a/b − 0·ln c}, cott-lean's {@code E} written out: the order as the pair it is, and
+     * {@code ln c} kept as written, {@code ln|c|}, a ratio pair's as {@code ln|p| − ln|q|}. {@code ln 1} is {@code 0} and
+     * drops out. At a coefficient {@code 0} it is {@code a/b + 1} ({@code logZero_zero}, {@code E_zero}).
+     */
+    static <N> Expr e(Value.ZeroLog<N> log, Context<N> cx) {
+        ZeroOrder<N> z = log.of();
+        sibarum.cott.number.Level<N> l = cx.level();
+        boolean zero = switch (z.coefficient()) {
+            case Value.Num<N>(N n) -> l.signum(n) == 0;
+            case Value.Pair<N>(N p, N q) -> l.signum(p) == 0;
+            default -> false;
+        };
+        LogTerm ln = zero ? LogTerm.ZERO : switch (z.coefficient()) {
+            case Value.Num<N>(N n) -> ln(l.exact(n));
+            case Value.Pair<N>(N p, N q) -> ln(l.exact(p)).plus(ln(l.exact(q)).neg());
+            default -> throw new IllegalStateException("a coefficient is a number or a ratio pair");
+        };
+        BigInteger a = zero ? z.a().add(z.b()) : z.a(), b = z.b();
+        Expr order = b.equals(BigInteger.ONE) ? integer(a) : new Expr.Div(integer(a), integer(b));
+        if (zero || ln.isZero()) return order;
+        // the term is 0·(−ln c): written with a − where its first part is negative, so log_0(1/2) is 0·ln|2|
+        LogTerm t = ln.neg();
+        boolean minus = t.terms().values().iterator().next().signum() < 0;
+        Expr term = new Expr.Mul(Expr.Num.of(0), LogReadings.written(minus ? ln : t), false);
+        if (a.signum() == 0)
+            return minus ? new Expr.Mul(new Expr.Neg(Expr.Num.of(0)), LogReadings.written(ln), false) : term;
+        return minus ? new Expr.Sub(order, term) : new Expr.Add(order, term);
+    }
+
+    /** {@code ln|n|}, and {@code 0} at {@code n = 1}. */
+    private static LogTerm ln(java.math.BigDecimal n) {
+        java.math.BigDecimal m = n.abs();
+        return m.compareTo(java.math.BigDecimal.ONE) == 0 ? LogTerm.ZERO : LogTerm.atom(new LogTerm.Atom.Ln(m));
     }
 
     /**

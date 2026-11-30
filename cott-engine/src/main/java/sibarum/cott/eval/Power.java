@@ -44,6 +44,7 @@ final class Power implements Operation {
             case Value.Num<N>(N a) -> new Value.Num<>(raise(a, n, l));
             case Value.Pair<N>(N p, N q) -> new Value.Pair<>(raise(p, n, l), raise(q, n, l));
             case Value.Log<N> x -> throw new Unevaluated();
+            case Value.ZeroLog<N> x0 -> throw new Unevaluated();
             case Value.ZeroOrder<N> z -> throw new IllegalStateException("a zero order's power is Zeros'");
             case Value.ZeroSum<N> zs -> throw new IllegalStateException("a zero order's power is Zeros'");
         };

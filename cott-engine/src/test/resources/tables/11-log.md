@@ -85,20 +85,21 @@ A base other than a named one is its own logarithm.
 ## integer
 
 A named base is held by its units (`T/Bases.lean`): `-1` counts half turns and `i` quarter turns, and `0` and `ω` have
-a scale unit over `0` and no turn. So `log_0(z)` is `0 : −1` for every `z`, and `log_ω(z)` is `0 : 1` (`logBase_zero`,
-`logBase_omega`). `e = b` sets the base `log(z)` uses.
+a scale unit over `0` and no turn. So `log_ω(z)` is `0 : 1` for every `z` (`logBase_omega`).
+Base `0`'s L pair, `0 : −1` for every `z` (`logBase_zero`), multiplies the `ln` away; since stage 14 `log_0(z)` is
+cott-lean's `E` instead, which keeps it (`14-zero-log.md`). `e = b` sets the base `log(z)` uses.
 
 | input | answer | forms | projections |
 |---|---|---|---|
 | log_-1(i) | log_-1(i) | as written: log_-1(i); scale: 0/0; turn: 0.25/0.5 | scale ratio: 0ω; turn ratio: 1/2 |
 | log_(-1)(-1) | log_-1(-1) | as written: log_-1(-1); scale: 0/0; turn: 0.5/0.5 | scale ratio: 0ω; turn ratio: 1 |
 | log_i(-1) | log_i(-1) | as written: log_i(-1); scale: 0/0; turn: 0.5/0.25 | scale ratio: 0ω; turn ratio: 2 |
-| log_0(5) | log_0(5) | as written: log_0(5); scale: 0/(-1); turn: 0/0 | scale ratio: 0; turn ratio: 0ω |
+| log_0(5) | log_0(5) | as written: log_0(5); E: -0·ln\|5\| | — |
 | log_ω(5) | log_ω(5) | as written: log_ω(5); scale: 0/1; turn: 0/0 | scale ratio: 0; turn ratio: 0ω |
 | log_omega(3 + 4i) | log_ω(3 + 4i) | as written: log_ω(3 + 4i); scale: 0/1; turn: 0/0 | scale ratio: 0; turn ratio: 0ω |
 | e = -1; log(i) | log(i) | as written: log(i); scale: 0/0; turn: 0.25/0.5 | scale ratio: 0ω; turn ratio: 1/2 |
 | e = i; log(-1) | log(-1) | as written: log(-1); scale: 0/0; turn: 0.5/0.25 | scale ratio: 0ω; turn ratio: 2 |
-| e = 0; log(7) | log(7) | as written: log(7); scale: 0/(-1); turn: 0/0 | scale ratio: 0; turn ratio: 0ω |
+| e = 0; log(7) | log(7) | as written: log(7); E: -0·ln\|7\| | — |
 
 ## integer
 

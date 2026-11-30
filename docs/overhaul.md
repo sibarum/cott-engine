@@ -379,6 +379,17 @@ What stage 13 settled (sums of zero orders and the residual; James's answers of 
 - A sum whose orders are all whole and not negative shows its standard part (`st`). James also asked whether
   `0^(1/2)` is `0·e^(iπ/2)`; that is open, and not built.
 
+What stage 14 settled (the logarithm in base 0; James's answers of 2026-11-30):
+
+- `log_0(z)`, and `log(z)` with `e = 0`, is cott-lean's `E = log₀ Z` (James chose it over `log_0(z) = 0^z`, which
+  carries `+` to `·`, the law of `0^z`): `E(c, q) = q − 0·ln c`, kept as written with `E` as its form, the order the
+  pair as written and `ln c` as `ln|c|`. It replaces stage 11's base-`0` L pair. A new value, `Value.ZeroLog`, holds
+  the zero order it is the logarithm of. `log_0(0) = 1` (`logZero_zero`).
+- `E + E` is `Z`'s product (`E_add`, and `E_add_zero` at a coefficient `0`), `k·E` its whole power (`E_nsmul`),
+  `E + r` its order shifted (`E_add_C`), and `E(q, 0)/E(p, 0)` is `log_p(q)` (`E_eq_B_mul`). Everything else is left
+  as written, among it a negative or complex coefficient, since cott-lean's `ln` reads one by its magnitude
+  (the recommended option; James did not choose between them).
+
 ### Stages
 
 | stage | adds | done when |
@@ -397,7 +408,8 @@ What stage 13 settled (sums of zero orders and the residual; James's answers of 
 | 11 ✓ | the logarithm, `log_b(z)`, `log`, `ln`, and `L`'s own `+` and multiple | its table passes |
 | 12 ✓ | orders of zero, `0^(a/b)`: `Z`'s product, powers and readings; no rule is left as written | its table passes |
 | 13 ✓ | sums of zero orders, every order kept; the cancellation setting, erase or keep the residual | its table passes |
-| 14+ | `Z`'s logarithm `E`, `B`, channels, the rest of the zero files | one at a time, as before |
+| 14 ✓ | the logarithm in base 0, `E = log₀ Z`, and `B` | its table passes |
+| 15+ | channels, the rest of the zero files | one at a time, as before |
 
 ---
 

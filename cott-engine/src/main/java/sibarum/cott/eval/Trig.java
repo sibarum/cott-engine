@@ -145,6 +145,7 @@ final class Trig {
                 yield fraction(l.exact(n));
             }
             case Value.Log<N> x -> throw new Unevaluated();
+            case Value.ZeroLog<N> x0 -> throw new Unevaluated();
             case Value.ZeroOrder<N> z -> throw new Unevaluated();
             case Value.ZeroSum<N> zs -> throw new Unevaluated();
             case Value.Pair<N>(N p, N q) -> {
@@ -173,6 +174,7 @@ final class Trig {
                 yield l.approximate(n);
             }
             case Value.Log<N> log -> throw new Unevaluated();
+            case Value.ZeroLog<N> log0 -> throw new Unevaluated();
             case Value.ZeroOrder<N> z -> throw new Unevaluated();
             case Value.ZeroSum<N> zs -> throw new Unevaluated();
             case Value.Pair<N>(N p, N q) -> {

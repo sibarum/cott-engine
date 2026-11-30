@@ -73,7 +73,7 @@ public final class Context<N> {
      */
     public void rewrite(String rule, Value<N> value) {
         // a logarithm is kept as written: its coordinates are forms of the answer, not something to write in its place
-        if (value instanceof Value.Log<N>) return;
+        if (value instanceof Value.Log<N> || value instanceof Value.ZeroLog<N>) return;
         rewrite(rule, written(value));
     }
 
@@ -111,6 +111,7 @@ public final class Context<N> {
             case Value.Num<N>(N n) -> written(n);
             case Value.Pair<N>(N p, N q) -> new Expr.Div(written(p), written(q));
             case Value.Log<N> l -> throw new IllegalStateException("a logarithm is kept as written");
+            case Value.ZeroLog<N> l0 -> throw new IllegalStateException("a logarithm is kept as written");
             case Value.ZeroOrder<N> z -> written(z);
             case Value.ZeroSum<N> s -> written(s);
         };

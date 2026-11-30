@@ -142,6 +142,7 @@ public final class Session {
                 case Value.Num<Double>(Double n) -> n;
                 case Value.Pair<Double>(Double p, Double q) -> q == 0 ? Double.NaN : p / q;
                 case Value.Log<Double> x -> Double.NaN;
+                case Value.ZeroLog<Double> x0 -> Double.NaN;
                 case Value.ZeroOrder<Double> z -> Double.NaN;
                 case Value.ZeroSum<Double> zs -> Double.NaN;
             };

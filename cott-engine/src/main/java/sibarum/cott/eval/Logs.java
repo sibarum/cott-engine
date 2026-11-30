@@ -67,6 +67,7 @@ public final class Logs {
             case Value.Num<N>(N n) -> point(n, cx);
             case Value.Pair<N>(N a, N b) -> plus(point(a, cx), neg(point(b, cx)));
             case Value.Log<N> l -> throw new Unevaluated();
+            case Value.ZeroLog<N> l0 -> throw new Unevaluated();
             case Value.ZeroOrder<N> zero -> throw new Unevaluated();
             case Value.ZeroSum<N> zeros -> throw new Unevaluated();
         };
@@ -178,6 +179,7 @@ public final class Logs {
             case Value.Num<N>(N n) -> new Rational[]{real(n, cx), Rational.ONE};
             case Value.Pair<N>(N a, N b) -> new Rational[]{real(a, cx), real(b, cx)};
             case Value.Log<N> l -> throw new Unevaluated();
+            case Value.ZeroLog<N> l0 -> throw new Unevaluated();
             case Value.ZeroOrder<N> z -> throw new Unevaluated();
             case Value.ZeroSum<N> zs -> throw new Unevaluated();
         };
