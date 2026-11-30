@@ -390,6 +390,16 @@ What stage 14 settled (the logarithm in base 0; James's answers of 2026-11-30):
   as written, among it a negative or complex coefficient, since cott-lean's `ln` reads one by its magnitude
   (the recommended option; James did not choose between them).
 
+What stage 15 settled (the hidden channels, cott-lean's `T/Channels.lean`; James's answers of 2026-11-30):
+
+- A real ratio pair shows each reading with its hidden channel, as projections after the ray and ratio: the
+  **coefficient**, the `k` with the pair `k` times the ratio's own pair (`Q_scaleBy`; none for `0/0` or without a
+  gcd), **D** `= q − p`, and the **offset** `p`, so the pair is `(0, D)` shifted by it (`eq_shiftBy_D`). Each reading
+  with its channel gives back the pair. A complex pair has none of them.
+- `scale(k, x) = (k·p, k·q)` and `shift(t, x) = (p + t, q + t)` are built in as keywords, on the coordinates rather
+  than through `+` and `·`, so `scale(2, 3/1)` is `6/2` where `2·(3/1)` is `6/1`. A whole number is `n/1`; `k` and `t`
+  are numbers, and anything else is left as written.
+
 ### Stages
 
 | stage | adds | done when |
@@ -409,7 +419,8 @@ What stage 14 settled (the logarithm in base 0; James's answers of 2026-11-30):
 | 12 ✓ | orders of zero, `0^(a/b)`: `Z`'s product, powers and readings; no rule is left as written | its table passes |
 | 13 ✓ | sums of zero orders, every order kept; the cancellation setting, erase or keep the residual | its table passes |
 | 14 ✓ | the logarithm in base 0, `E = log₀ Z`, and `B` | its table passes |
-| 15+ | channels, the rest of the zero files | one at a time, as before |
+| 15 ✓ | the hidden channels: the ratio's coefficient, `D` and its offset; `scale(k, x)` and `shift(t, x)` | its table passes |
+| 16+ | the rest of the zero files | one at a time, as before |
 
 ---
 

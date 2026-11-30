@@ -74,6 +74,12 @@ public final class Evaluator<N> {
                 if (c.args().size() != 1) throw new Refusal(c.name() + " takes one turn");
                 yield builtin(c.name(), c.args().getFirst(), 0);
             }
+            case Expr.Call c when Builtins.CHANNELS.contains(c.name()) -> {
+                if (c.args().size() != 2)
+                    throw new Refusal(c.name() + " takes two arguments, " + c.name()
+                            + (c.name().equals("scale") ? "(k, x)" : "(t, x)"));
+                yield channel(c);
+            }
             case Expr.Call c when c.name().equals("sqrt") -> {
                 if (c.args().size() != 1) throw new Refusal("sqrt takes one argument");
                 yield sqrt(c);
@@ -173,6 +179,29 @@ public final class Evaluator<N> {
             cx.leave();
         }
         return z.flatMap(v -> attempt(() -> ZeroLogs.of(v, cx)));
+    }
+
+    /** {@code scale(k, x)} or {@code shift(t, x)}: both arguments, then {@link Channels}. */
+    private Optional<Value<N>> channel(Expr.Call c) {
+        List<Value<N>> args = new ArrayList<>();
+        boolean free = false;
+        for (int i = 0; i < 2; i++) {
+            Optional<Value<N>> a;
+            cx.enter(i);
+            try {
+                a = eval(c.args().get(i));
+            } finally {
+                cx.leave();
+            }
+            if (a.isEmpty()) free = true;
+            else args.add(a.get());
+        }
+        if (free) return Optional.empty();
+        return attempt(() -> {
+            Value<N> value = Channels.apply(c.name(), args.get(0), args.get(1), cx);
+            cx.rewrite(c.name(), value);
+            return value;
+        });
     }
 
     /**

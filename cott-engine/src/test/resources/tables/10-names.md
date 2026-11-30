@@ -26,13 +26,13 @@ exactly as `a^(1/2)` is. A pair exponent has no rule yet except on `0` and `ω` 
 
 | input | answer | forms | projections | approximations | steps |
 |---|---|---|---|---|---|
-| _0 | _0 | as written: _0 | ray: 0/(-1); ratio: 0 | decimal: 0 | — |
-| _1 | _1 | as written: _1 | ray: 1/(-1); ratio: -1 | decimal: -1 | — |
-| _3 | _3 | as written: _3 | ray: 3/(-1); ratio: -3 | decimal: -3 | — |
-| -_3 | -3/(-1) | as written: -3/(-1); named: -_3 | ray: -3/(-1); ratio: 3 | decimal: 3 | negate: -_3 → -3/(-1) |
+| _0 | _0 | as written: _0 | ray: 0/(-1); ratio: 0; coefficient: -1; D: -1; offset: 0 | decimal: 0 | — |
+| _1 | _1 | as written: _1 | ray: 1/(-1); ratio: -1; coefficient: -1; D: -2; offset: 1 | decimal: -1 | — |
+| _3 | _3 | as written: _3 | ray: 3/(-1); ratio: -3; coefficient: -1; D: -4; offset: 3 | decimal: -3 | — |
+| -_3 | -3/(-1) | as written: -3/(-1); named: -_3 | ray: -3/(-1); ratio: 3; coefficient: -1; D: 2; offset: -3 | decimal: 3 | negate: -_3 → -3/(-1) |
 | -_0 | 0/(-1) | as written: 0/(-1); named: _0 | | decimal: 0 | negate: -_0 → 0/(-1) |
 | 0/-1 | 0/(-1) | as written: 0/(-1); named: _0 | | | — |
-| _0 + 1 | -1/(-1) | as written: -1/(-1); named: -_1 | ray: -1/(-1); ratio: 1 | decimal: 1 | add: _0 + 1 → -1/(-1) |
+| _0 + 1 | -1/(-1) | as written: -1/(-1); named: -_1 | ray: -1/(-1); ratio: 1; coefficient: -1; D: 0; offset: -1 | decimal: 1 | add: _0 + 1 → -1/(-1) |
 | 4·_0 | 0/(-1) | as written: 0/(-1); named: _0 | | decimal: 0 | multiply: 4·_0 → 0/(-1) |
 | 4·_2 | 8/(-1) | as written: 8/(-1); named: _8 | | decimal: -8 | multiply: 4·_2 → 8/(-1) |
 | _0^2 | 0/1 | | | | power: _0^2 → 0/1 |

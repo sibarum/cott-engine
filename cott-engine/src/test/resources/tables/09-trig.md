@@ -61,7 +61,7 @@ Exactly on the circle: the squares of a `cos` and a `sin` of the same turn add u
 | input | projections | approximations | rung |
 |---|---|---|---|
 | cos(1/6)^2 + sin(1/6)^2 | | decimal: 1 | up to error |
-| cos(1/4)^2 + sin(1/4)^2 | ray: 1/1; ratio: 1 | decimal: 1 | exact |
+| cos(1/4)^2 + sin(1/4)^2 | ray: 1/1; ratio: 1; coefficient: 16; D: 0; offset: 16 | decimal: 1 | exact |
 
 ## integer
 

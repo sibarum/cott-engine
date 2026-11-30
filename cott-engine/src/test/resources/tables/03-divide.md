@@ -24,20 +24,20 @@ The decimal is to 16 significant digits, up to error where it does not end. A pa
 
 | input | answer | forms | projections | approximations | steps |
 |---|---|---|---|---|---|
-| 1/2 | 1/2 | as written: 1/2 | ray: 1/2; ratio: 1/2 | decimal: 0.5 | — |
-| 2/4 | 2/4 | as written: 2/4 | ray: 1/2; ratio: 1/2 | decimal: 0.5 | — |
-| 6/3 | 6/3 | as written: 6/3 | ray: 2/1; ratio: 2 | decimal: 2 | — |
-| 1/3 | 1/3 | | ray: 1/3; ratio: 1/3 | decimal: 0.3333333333333333 | — |
+| 1/2 | 1/2 | as written: 1/2 | ray: 1/2; ratio: 1/2; coefficient: 1; D: 1; offset: 1 | decimal: 0.5 | — |
+| 2/4 | 2/4 | as written: 2/4 | ray: 1/2; ratio: 1/2; coefficient: 2; D: 2; offset: 2 | decimal: 0.5 | — |
+| 6/3 | 6/3 | as written: 6/3 | ray: 2/1; ratio: 2; coefficient: 3; D: -3; offset: 6 | decimal: 2 | — |
+| 1/3 | 1/3 | | ray: 1/3; ratio: 1/3; coefficient: 1; D: 2; offset: 1 | decimal: 0.3333333333333333 | — |
 | 2/3 | 2/3 | | | decimal: 0.6666666666666667 | — |
-| 0/5 | 0/5 | | ray: 0/1; ratio: 0 | decimal: 0 | — |
-| -1/2 | -1/2 | | ray: -1/2; ratio: -1/2 | decimal: -0.5 | — |
-| 1/-2 | 1/(-2) | | ray: 1/(-2); ratio: -1/2 | decimal: -0.5 | — |
-| -2/-4 | -2/(-4) | | ray: -1/(-2); ratio: 1/2 | decimal: 0.5 | — |
+| 0/5 | 0/5 | | ray: 0/1; ratio: 0; coefficient: 5; D: 5; offset: 0 | decimal: 0 | — |
+| -1/2 | -1/2 | | ray: -1/2; ratio: -1/2; coefficient: 1; D: 3; offset: -1 | decimal: -0.5 | — |
+| 1/-2 | 1/(-2) | | ray: 1/(-2); ratio: -1/2; coefficient: -1; D: -3; offset: 1 | decimal: -0.5 | — |
+| -2/-4 | -2/(-4) | | ray: -1/(-2); ratio: 1/2; coefficient: -2; D: -2; offset: -2 | decimal: 0.5 | — |
 | (4 + 2)/3 | 6/3 | | | | add: (4 + 2)/3 → 6/3 |
 | 12/(2·3) | 12/6 | | | | multiply: 12/(2·3) → 12/6 |
 | 1/2/3 | 1/6 | | | | divide: 1/2/3 → 1/6 |
 | 1/(2/3) | 3/2 | | | | divide: 1/(2/3) → 3/2 |
-| (1/2)/(3/4) | 4/6 | | ray: 2/3; ratio: 2/3 | | divide: 1/2/(3/4) → 4/6 |
+| (1/2)/(3/4) | 4/6 | | ray: 2/3; ratio: 2/3; coefficient: 2; D: 2; offset: 4 | | divide: 1/2/(3/4) → 4/6 |
 
 ## integer
 
@@ -45,11 +45,11 @@ By zero. Each of these is a pair like any other; the name is a form, and `ω`'s 
 
 | input | answer | forms | projections | approximations | steps |
 |---|---|---|---|---|---|
-| 1/0 | 1/0 | as written: 1/0; named: ω | ray: 1/0; ratio: ω | — | — |
-| 2/0 | 2/0 | as written: 2/0 | ray: 1/0; ratio: ω | — | — |
-| -1/0 | -1/0 | as written: -1/0; named: -ω | ray: -1/0; ratio: ω | — | — |
-| 0/0 | 0/0 | as written: 0/0; named: 0ω | ray: 0/0; ratio: 0ω | — | — |
-| ω | ω | as written: ω | ray: 1/0; ratio: ω | — | — |
+| 1/0 | 1/0 | as written: 1/0; named: ω | ray: 1/0; ratio: ω; coefficient: 1; D: -1; offset: 1 | — | — |
+| 2/0 | 2/0 | as written: 2/0 | ray: 1/0; ratio: ω; coefficient: 2; D: -2; offset: 2 | — | — |
+| -1/0 | -1/0 | as written: -1/0; named: -ω | ray: -1/0; ratio: ω; coefficient: -1; D: 1; offset: -1 | — | — |
+| 0/0 | 0/0 | as written: 0/0; named: 0ω | ray: 0/0; ratio: 0ω; D: 0; offset: 0 | — | — |
+| ω | ω | as written: ω | ray: 1/0; ratio: ω; coefficient: 1; D: -1; offset: 1 | — | — |
 | 1/(1 - 1) | 1/0 | | | | subtract: 1/(1 - 1) → 1/0 |
 
 ## integer
@@ -58,20 +58,20 @@ By zero. Each of these is a pair like any other; the name is a form, and `ω`'s 
 
 | input | answer | forms | projections | approximations | steps |
 |---|---|---|---|---|---|
-| 1/2 + 1/2 | 4/4 | as written: 4/4 | ray: 1/1; ratio: 1 | decimal: 1 | add: 1/2 + 1/2 → 4/4 |
+| 1/2 + 1/2 | 4/4 | as written: 4/4 | ray: 1/1; ratio: 1; coefficient: 4; D: 0; offset: 4 | decimal: 1 | add: 1/2 + 1/2 → 4/4 |
 | 1/2 + 1 | 3/2 | | | | add: 1/2 + 1 → 3/2 |
 | 1 + 1/2 | 3/2 | | | | add: 1 + 1/2 → 3/2 |
-| 6/3 + 1 | 9/3 | | ray: 3/1; ratio: 3 | | add: 6/3 + 1 → 9/3 |
+| 6/3 + 1 | 9/3 | | ray: 3/1; ratio: 3; coefficient: 3; D: -6; offset: 9 | | add: 6/3 + 1 → 9/3 |
 | 1/2 - 1/3 | 1/6 | | | | subtract: 1/2 - 1/3 → 1/6 |
-| 1/2 - 1/2 | 0/4 | | ray: 0/1; ratio: 0 | decimal: 0 | subtract: 1/2 - 1/2 → 0/4 |
+| 1/2 - 1/2 | 0/4 | | ray: 0/1; ratio: 0; coefficient: 4; D: 4; offset: 0 | decimal: 0 | subtract: 1/2 - 1/2 → 0/4 |
 | 1 - 1/2 | 1/2 | | | | subtract: 1 - 1/2 → 1/2 |
-| 2·(1/2) | 2/2 | | ray: 1/1; ratio: 1 | | multiply: 2·(1/2) → 2/2 |
+| 2·(1/2) | 2/2 | | ray: 1/1; ratio: 1; coefficient: 2; D: 0; offset: 2 | | multiply: 2·(1/2) → 2/2 |
 | 2(1/2) | 2/2 | | | | multiply: 2(1/2) → 2/2 |
 | (1/2)(2/3) | 2/6 | | | | multiply: (1/2)(2/3) → 2/6 |
 | 1/2·3 | 3/2 | | | | multiply: 1/2·3 → 3/2 |
 | -(1/2) | -1/2 | | | | negate: -(1/2) → -1/2 |
-| -(1/(-2)) | -1/(-2) | | ray: -1/(-2); ratio: 1/2 | | negate: -(1/(-2)) → -1/(-2) |
-| (1 + 1/2)/(1 - 1/2) | 6/2 | | ray: 3/1; ratio: 3 | | add: (1 + 1/2)/(1 - 1/2) → 3/2/(1 - 1/2); subtract: 3/2/(1 - 1/2) → 3/2/(1/2); divide: 3/2/(1/2) → 6/2 |
+| -(1/(-2)) | -1/(-2) | | ray: -1/(-2); ratio: 1/2; coefficient: -1; D: -1; offset: -1 | | negate: -(1/(-2)) → -1/(-2) |
+| (1 + 1/2)/(1 - 1/2) | 6/2 | | ray: 3/1; ratio: 3; coefficient: 2; D: -4; offset: 6 | | add: (1 + 1/2)/(1 - 1/2) → 3/2/(1 - 1/2); subtract: 3/2/(1 - 1/2) → 3/2/(1/2); divide: 3/2/(1/2) → 6/2 |
 
 ## integer
 
@@ -83,11 +83,11 @@ look least like ordinary arithmetic.
 | ω + 1 | 1/0 | as written: 1/0; named: ω | | add: ω + 1 → 1/0 |
 | ω + ω | 0/0 | as written: 0/0; named: 0ω | | add: ω + ω → 0/0 |
 | ω - ω | 0/0 | | | subtract: ω - ω → 0/0 |
-| 2ω | 2/0 | as written: 2/0 | ray: 1/0; ratio: ω | multiply: 2ω → 2/0 |
+| 2ω | 2/0 | as written: 2/0 | ray: 1/0; ratio: ω; coefficient: 2; D: -2; offset: 2 | multiply: 2ω → 2/0 |
 | 0·ω | 0/0 | as written: 0/0; named: 0ω | | multiply: 0·ω → 0/0 |
 | ω·0 | 0/0 | | | multiply: ω·0 → 0/0 |
 | ω·ω | 1/0 | | | multiply: ω·ω → 1/0 |
-| 1/ω | 0/1 | | ray: 0/1; ratio: 0 | divide: 1/ω → 0/1 |
+| 1/ω | 0/1 | | ray: 0/1; ratio: 0; coefficient: 1; D: 1; offset: 0 | divide: 1/ω → 0/1 |
 | -ω | -1/0 | as written: -1/0; named: -ω | | negate: -ω → -1/0 |
 | 0/0 + 1 | 0/0 | | | add: 0/0 + 1 → 0/0 |
 | 0/0·2 | 0/0 | | | multiply: 0/0·2 → 0/0 |

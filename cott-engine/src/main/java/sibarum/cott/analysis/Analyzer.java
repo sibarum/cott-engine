@@ -56,6 +56,12 @@ public final class Analyzer {
                         projections.add(new Projection("ray", cx.written(ray), Rung.QUOTIENT));
                         projections.add(new Projection("ratio", ratio(ray, cx, level), Rung.QUOTIENT));
                     });
+                    if (!(level instanceof GaussianLevel<?>)) {
+                        coefficient(pair, level).ifPresent(k ->
+                                projections.add(new Projection("coefficient", cx.written(k), Rung.QUOTIENT)));
+                        projections.add(new Projection("D", cx.written(level.sub(pair.q(), pair.p())), Rung.QUOTIENT));
+                        projections.add(new Projection("offset", cx.written(pair.p()), Rung.QUOTIENT));
+                    }
                     (level instanceof GaussianLevel<?> g ? complexDecimal(pair, g) : decimal(pair, level)).ifPresent(approximations::add);
                 }
                 case Value.Log<N>(Value.Coordinate scale, Value.Coordinate turn) -> {
@@ -186,6 +192,18 @@ public final class Analyzer {
     private static <N> Optional<Value.Pair<N>> ray(Value.Pair<N> pair, Level<N> level) {
         return level.gcd(pair.p(), pair.q()).map(g -> level.signum(g) == 0 ? pair
                 : new Value.Pair<>(level.divideOut(pair.p(), g), level.divideOut(pair.q(), g)));
+    }
+
+    /**
+     * The ratio's hidden channel ({@code CottLean/T/Channels.lean}, {@code Q_scaleBy}): the {@code k} with the pair
+     * {@code k} times the ratio's own pair, so {@code 6/2} is {@code 2·(3/1)} and {@code 1/(-2)} is {@code -1·(-1/2)}.
+     * The ratio with it gives back the pair. None for {@code 0/0}, and where the level has no gcd.
+     */
+    private static <N> Optional<N> coefficient(Value.Pair<N> pair, Level<N> level) {
+        return level.gcd(pair.p(), pair.q()).filter(g -> level.signum(g) != 0).map(g -> {
+            int sign = level.signum(pair.q()) != 0 ? level.signum(pair.q()) : level.signum(pair.p());
+            return sign < 0 ? level.neg(g) : g;
+        });
     }
 
     /**
