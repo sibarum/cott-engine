@@ -58,7 +58,7 @@ of zero orders, and `E` over anything but another `E` at the order `0`.
 | log_0(2) + 1/2 | log_0(2) + 1/2 | as written: log_0(2) + 1/2; E: 1/2 - 0·ln\|2\| | — |
 | 1 + log_0(2) | 1 + log_0(2) | as written: 1 + log_0(2); E: 1 - 0·ln\|2\| | — |
 | log_0(2) - 1 | log_0(2) - 1 | as written: log_0(2) - 1; E: -1 - 0·ln\|2\| | — |
-| log_0(8)/log_0(4) | log_0(8)/log_0(4) | as written: log_0(8)/log_0(4); scale: ln\|64\|/ln\|16\|; turn: 0/0 | scale ratio: 3/2; turn ratio: 0ω |
+| log_0(8)/log_0(4) | log_0(8)/log_0(4) | as written: log_0(8)/log_0(4); scale: ln\|64\|/ln\|16\|; turn: 0/0 | scale ratio: 3/2; turn ratio: 0ω; direction: turn(ln\|64\| + ln\|16\|·i) + 1/2 |
 
 ## integer
 

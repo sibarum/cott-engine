@@ -35,7 +35,7 @@ asymptotes, and where its value is a pair over 0, a blow-up (`1/x` at 0) or a ho
 scale and a turn, each over the base's unit and kept as written: `log_4(8)` has the scale `ln|64|/ln|16|`, whose ratio
 is `3/2`. `log(z)` and `ln(z)` take the base `e = b` sets. `0^(a/b)` is a coefficient and an order of zero, the order kept
 as an unreduced pair: `0^(1/2)·0^(1/2)` is `0^(4/4)`, and `0^ω·0^ω` is `0^(0/0)`.
-A sum of them keeps every order, `1 + 0^(1/2)`, and with the cancellation setting on `keep`, `1 − 1` is the residual `0^(1/1)`, the `1` kept one order up. `log_0(z)` is the logarithm in base `0`, `q − 0·ln c` for `c·0^q`.
+A sum of them keeps every order, `1 + 0^(1/2)`, and with the cancellation setting on `keep`, `1 − 1` is the residual `0^(1/1)`, the `1` kept one order up. `log_0(z)` is the logarithm in base `0`, `q − 0·ln c` for `c·0^q`. A zero order also shows cott-lean's other readings of it: its log and polar readings, and what it reads as in each of traction's products (`0^(2/1)` is `0/(-1)` under `⊗`). A quotient of two zero logarithms shows its direction, and a pair with a `0` in it shows its germ (`0/2` reads `1/2·0^(1/1)`).
 A quotient is an unreduced pair, `2/4`, shown with its name where it has one and its ray and ratio, and with each
 reading's hidden channel: the ratio's coefficient (`6/2` is `2` times `3/1`), and `D = q − p` with its offset `p`.
 `scale(k, x)` and `shift(t, x)` move a pair along those channels, `scale(2, 3/1)` is `6/2` and `shift(1, 6/2)` is `7/3`. Anything with no

@@ -78,6 +78,39 @@ final class LogReadings {
         return d.signum() == 0 ? "0" : d.stripTrailingZeros().toPlainString();
     }
 
+    /**
+     * {@code B}'s direction ({@code CottLean/T/ZeroAlgebra.lean}, {@code zeroRatio_arg}): {@code B}'s scale is
+     * {@code ln q : ln p}, from {@code E(q, 0) / E(p, 0)}, and the point {@code E(q, 0) + i·E(p, 0) = −0·(ln q + i·ln p)}
+     * turns by the turn of {@code ln q + i·ln p} and half a turn more, the {@code −} of {@code ln 0 = −ω}. It keeps the
+     * quadrant the ratio loses. Exact on the axes and the diagonals, and otherwise {@code turn(ln q + ln p·i) + 1/2},
+     * in {@code (−1/2, 1/2]}.
+     */
+    static Expr zeroRatioTurn(Coordinate scale) {
+        Basis basis = new Basis(scale);
+        LogTerm x = basis.expand(scale.top()), y = basis.expand(scale.bottom());
+        double xv = value(x), yv = value(y);
+        Rational t = null;
+        if (x.isZero()) t = Rational.of(yv > 0 ? 1 : -1, 4);
+        else if (y.isZero()) t = xv > 0 ? Rational.ZERO : Rational.of(1, 2);
+        else if (x.equals(y)) t = Rational.of(xv > 0 ? 1 : -3, 8);
+        else if (x.equals(y.neg())) t = Rational.of(xv > 0 ? -1 : 3, 8);
+        Rational half = Rational.of(1, 2);
+        if (t != null) {
+            Rational turned = t.add(half);
+            if (turned.add(half.neg()).signum() > 0) turned = turned.add(Rational.of(-1, 1));
+            return number(turned, false);
+        }
+        Expr point = new Expr.Add(written(scale.top()), new Expr.Mul(written(scale.bottom()), new Expr.Named("i"), false));
+        return new Expr.Add(new Expr.Call("turn", List.of(point)), number(half, false));
+    }
+
+    /** A turn: a rational one as a fraction, {@code 1/2}, and otherwise as written. */
+    static Expr turn(LogTerm t) {
+        if (t.terms().keySet().stream().allMatch(m -> m.atoms().isEmpty()))
+            return number(t.terms().getOrDefault(Monomial.ONE, Rational.ZERO), false);
+        return written(t);
+    }
+
     /** The coordinate written {@code top/bottom}. */
     static Expr written(Coordinate c) {
         return new Expr.Div(written(c.top()), written(c.bottom()));

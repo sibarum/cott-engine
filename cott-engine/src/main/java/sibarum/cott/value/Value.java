@@ -34,11 +34,19 @@ public sealed interface Value<N> {
      * A logarithm, cott-lean's {@code L} as a pair of ratios ({@code CottLean/T/LogPair.lean}, {@code T/Bases.lean}):
      * the scale {@code log N} and the turn, each over its base's unit and never reduced. Its coordinates are reals kept
      * as written, so it holds no number of the number type.
+     *
+     * <p>{@code zeroRatio} marks cott-lean's {@code B} reached as {@code E(q, 0) / E(p, 0)}, two multiples of {@code 0}
+     * ({@code E_eq_B_mul}): its scale is {@code ln q : ln p}, and the point {@code E(q, 0) + i·E(p, 0)} it came from
+     * has a direction ({@code zeroRatio_arg}). Anything done to it makes an ordinary {@code L}.
      */
-    record Log<N>(Coordinate scale, Coordinate turn) implements Value<N> {
+    record Log<N>(Coordinate scale, Coordinate turn, boolean zeroRatio) implements Value<N> {
         public Log {
             Objects.requireNonNull(scale);
             Objects.requireNonNull(turn);
+        }
+
+        public Log(Coordinate scale, Coordinate turn) {
+            this(scale, turn, false);
         }
     }
 

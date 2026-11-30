@@ -37,19 +37,19 @@ Entry: a zero, or `ω`, raised to a pair.
 
 | input | answer | forms | projections | approximations | steps |
 |---|---|---|---|---|---|
-| 0^(1/2) | 0^(1/2) | as written: 0^(1/2); coefficient: 1; order: 1/2 | ratio: 0^(1/2); direction: 0^(1/2) | — | — |
-| 0^(2/4) | 0^(2/4) | as written: 0^(2/4); coefficient: 1; order: 2/4 | ratio: 0^(1/2); direction: 0^(1/2) | — | — |
-| 0^(-1/-1) | 0^(-1/(-1)) | as written: 0^(-1/(-1)); coefficient: 1; order: -1/(-1) | ratio: 0^1; direction: -0^1 | — | — |
-| 0^(0/1) | 0^(0/1) | | ratio: 1; direction: 1 | — | — |
-| 0^(0/-1) | 0^(0/(-1)) | | ratio: 1; direction: -1 | — | — |
-| 0^ω | 0^(1/0) | as written: 0^(1/0); coefficient: 1; order: 1/0 | direction: -1 | — | power: 0^ω → 0^(1/0) |
-| 0^(-1/0) | 0^(-1/0) | | direction: 1 | — | — |
-| 0^(0/0) | 0^(0/0) | as written: 0^(0/0); coefficient: 1; order: 0/0 | — | — | — |
-| ω^(1/2) | 0^(-1/2) | | ratio: 0^(-1/2); direction: 0^(-1/2) | — | power: ω^(1/2) → 0^(-1/2) |
+| 0^(1/2) | 0^(1/2) | as written: 0^(1/2); coefficient: 1; order: 1/2 | ratio: 0^(1/2); direction: 0^(1/2); log scale: 0; log turn: 0; polar scale: -1/0; polar turn: 0 | — | — |
+| 0^(2/4) | 0^(2/4) | as written: 0^(2/4); coefficient: 1; order: 2/4 | ratio: 0^(1/2); direction: 0^(1/2); log scale: 0; log turn: 0; polar scale: -1/0; polar turn: 0 | — | — |
+| 0^(-1/-1) | 0^(-1/(-1)) | as written: 0^(-1/(-1)); coefficient: 1; order: -1/(-1) | ratio: 0^1; direction: -0^1; log scale: 0; log turn: 0; polar scale: -1/0; polar turn: 0 | — | — |
+| 0^(0/1) | 0^(0/1) | | ratio: 1; direction: 1; log scale: 0; log turn: 0; polar scale: 0/1; polar turn: 0; under ⊗: 0/1; under ⊚: 0/1; under +: 0/1; under *: 1/1 | — | — |
+| 0^(0/-1) | 0^(0/(-1)) | | ratio: 1; direction: -1; log scale: 0; log turn: 0; polar scale: 0/1; polar turn: 0 | — | — |
+| 0^ω | 0^(1/0) | as written: 0^(1/0); coefficient: 1; order: 1/0 | direction: -1; log scale: 0; log turn: 0 | — | power: 0^ω → 0^(1/0) |
+| 0^(-1/0) | 0^(-1/0) | | direction: 1; log scale: 0; log turn: 0 | — | — |
+| 0^(0/0) | 0^(0/0) | as written: 0^(0/0); coefficient: 1; order: 0/0 | log scale: 0; log turn: 0 | — | — |
+| ω^(1/2) | 0^(-1/2) | | ratio: 0^(-1/2); direction: 0^(-1/2); log scale: 0; log turn: 0; polar scale: 1/0; polar turn: 0 | — | power: ω^(1/2) → 0^(-1/2) |
 | (1/0)^(1/2) | 0^(-1/2) | | | | |
 | sqrt(0) | 0^(1/2) | | | — | power: sqrt(0) → 0^(1/2) |
 | sqrt(ω) | 0^(-1/2) | | | — | power: sqrt(ω) → 0^(-1/2) |
-| 0^(1 + 1/2) | 0^(3/2) | | ratio: 0^(3/2); direction: 0^(3/2) | — | add: 0^(1 + 1/2) → 0^(3/2) |
+| 0^(1 + 1/2) | 0^(3/2) | | ratio: 0^(3/2); direction: 0^(3/2); log scale: 0; log turn: 0; polar scale: -1/0; polar turn: 0 | — | add: 0^(1 + 1/2) → 0^(3/2) |
 | 0^2 | 0 | | | decimal: 0 | power: 0^2 → 0 |
 
 ## integer
@@ -58,23 +58,23 @@ The product: coefficients multiply, orders add with fraction `+`, never reduced.
 
 | input | answer | projections | steps |
 |---|---|---|---|
-| 0^(1/2)·0^(1/2) | 0^(4/4) | ratio: 0^1; direction: 0^1 | multiply: 0^(1/2)·0^(1/2) → 0^(4/4) |
-| 0^(1/2)·0^(-1/2) | 0^(0/4) | ratio: 1; direction: 1 | multiply: 0^(1/2)·0^(-1/2) → 0^(0/4) |
-| 0^(1/1)·ω^(1/1) | 0^(0/1) | ratio: 1; direction: 1 | power: 0^(1/1)·ω^(1/1) → 0^(1/1)·0^(-1/1); multiply: 0^(1/1)·0^(-1/1) → 0^(0/1) |
-| 0^(1/0)·0^(1/0) | 0^(0/0) | — | multiply: 0^(1/0)·0^(1/0) → 0^(0/0) |
-| 0^(1/0)·0^(-1/0) | 0^(0/0) | — | multiply: 0^(1/0)·0^(-1/0) → 0^(0/0) |
-| 0^(0/0)·0^(1/2) | 0^(0/0) | — | multiply: 0^(0/0)·0^(1/2) → 0^(0/0) |
-| 0^(0/0)·3 | 3·0^(0/0) | — | multiply: 0^(0/0)·3 → 3·0^(0/0) |
-| 0^(1/1)·0^(1/0) | 0^(1/0) | direction: -1 | multiply: 0^(1/1)·0^(1/0) → 0^(1/0) |
-| 3·0^(1/2) | 3·0^(1/2) | ratio: 3·0^(1/2); direction: 3·0^(1/2) | — |
-| 2·0^(1/3)·3·0^(1/3) | 6·0^(6/9) | ratio: 6·0^(2/3); direction: 6·0^(2/3) | multiply: 2·0^(1/3)·3·0^(1/3) → 6·0^(1/3)·0^(1/3); multiply: 6·0^(1/3)·0^(1/3) → 6·0^(6/9) |
+| 0^(1/2)·0^(1/2) | 0^(4/4) | ratio: 0^1; direction: 0^1; log scale: 0; log turn: 0; polar scale: -1/0; polar turn: 0 | multiply: 0^(1/2)·0^(1/2) → 0^(4/4) |
+| 0^(1/2)·0^(-1/2) | 0^(0/4) | ratio: 1; direction: 1; log scale: 0; log turn: 0; polar scale: 0/1; polar turn: 0 | multiply: 0^(1/2)·0^(-1/2) → 0^(0/4) |
+| 0^(1/1)·ω^(1/1) | 0^(0/1) | ratio: 1; direction: 1; log scale: 0; log turn: 0; polar scale: 0/1; polar turn: 0; under ⊗: 0/1; under ⊚: 0/1; under +: 0/1; under *: 1/1 | power: 0^(1/1)·ω^(1/1) → 0^(1/1)·0^(-1/1); multiply: 0^(1/1)·0^(-1/1) → 0^(0/1) |
+| 0^(1/0)·0^(1/0) | 0^(0/0) | log scale: 0; log turn: 0 | multiply: 0^(1/0)·0^(1/0) → 0^(0/0) |
+| 0^(1/0)·0^(-1/0) | 0^(0/0) | log scale: 0; log turn: 0 | multiply: 0^(1/0)·0^(-1/0) → 0^(0/0) |
+| 0^(0/0)·0^(1/2) | 0^(0/0) | log scale: 0; log turn: 0 | multiply: 0^(0/0)·0^(1/2) → 0^(0/0) |
+| 0^(0/0)·3 | 3·0^(0/0) | log scale: ln\|9\|; log turn: 0 | multiply: 0^(0/0)·3 → 3·0^(0/0) |
+| 0^(1/1)·0^(1/0) | 0^(1/0) | direction: -1; log scale: 0; log turn: 0 | multiply: 0^(1/1)·0^(1/0) → 0^(1/0) |
+| 3·0^(1/2) | 3·0^(1/2) | ratio: 3·0^(1/2); direction: 3·0^(1/2); log scale: ln\|9\|; log turn: 0; polar scale: -1/0; polar turn: 0 | — |
+| 2·0^(1/3)·3·0^(1/3) | 6·0^(6/9) | ratio: 6·0^(2/3); direction: 6·0^(2/3); log scale: ln\|36\|; log turn: 0; polar scale: -1/0; polar turn: 0 | multiply: 2·0^(1/3)·3·0^(1/3) → 6·0^(1/3)·0^(1/3); multiply: 6·0^(1/3)·0^(1/3) → 6·0^(6/9) |
 | (2 + 3)·0^(1/2) | 5·0^(1/2) | | add: (2 + 3)·0^(1/2) → 5·0^(1/2) |
 | 0·0^(1/2) | 0·0^(1/2) | ratio: 0·0^(1/2); direction: 0·0^(1/2) | — |
 | (1/2)0^(1/2) | 1/2·0^(1/2) | ratio: 1/2·0^(1/2); direction: 1/2·0^(1/2) | — |
 | (1 + i)0^(1/2) | (1 + i)·0^(1/2) | | — |
-| -0^(1/2) | -0^(1/2) | ratio: -0^(1/2); direction: -0^(1/2) | — |
+| -0^(1/2) | -0^(1/2) | ratio: -0^(1/2); direction: -0^(1/2); log scale: 0; log turn: 1/2; polar scale: -1/0; polar turn: 1/2 | — |
 | -(3·0^(1/2)) | -3·0^(1/2) | | negate: -(3·0^(1/2)) → -3·0^(1/2) |
-| -0^(-1/-1) | -0^(-1/(-1)) | ratio: -0^1; direction: 0^1 | — |
+| -0^(-1/-1) | -0^(-1/(-1)) | ratio: -0^1; direction: 0^1; log scale: 0; log turn: 1/2; polar scale: -1/0; polar turn: 1/2 | — |
 
 ## integer
 
@@ -83,14 +83,14 @@ coefficient of `1` only.
 
 | input | answer | projections | steps |
 |---|---|---|---|
-| (0^(1/2))^2 | 0^(4/4) | ratio: 0^1; direction: 0^1 | power: (0^(1/2))^2 → 0^(4/4) |
-| (0^(1/2))^(2/1) | 0^(2/2) | ratio: 0^1; direction: 0^1 | power: (0^(1/2))^(2/1) → 0^(2/2) |
-| (0^(1/2))^3 | 0^(12/8) | ratio: 0^(3/2); direction: 0^(3/2) | power: (0^(1/2))^3 → 0^(12/8) |
-| (2·0^(1/2))^2 | 4·0^(4/4) | ratio: 4·0^1; direction: 4·0^1 | power: (2·0^(1/2))^2 → 4·0^(4/4) |
-| (0^(1/2))^0 | 0^(0/1) | ratio: 1; direction: 1 | power: (0^(1/2))^0 → 0^(0/1) |
-| (0^(1/2))^(-1/1) | 0^(-1/2) | ratio: 0^(-1/2); direction: 0^(-1/2) | power: (0^(1/2))^(-1/1) → 0^(-1/2) |
-| (0^(1/2))^(1/2 + 1) | 0^(3/4) | ratio: 0^(3/4); direction: 0^(3/4) | add: (0^(1/2))^(1/2 + 1) → (0^(1/2))^(3/2); power: (0^(1/2))^(3/2) → 0^(3/4) |
-| (0^ω)^(1/2) | 0^(1/0) | direction: -1 | power: (0^ω)^(1/2) → (0^(1/0))^(1/2); power: (0^(1/0))^(1/2) → 0^(1/0) |
+| (0^(1/2))^2 | 0^(4/4) | ratio: 0^1; direction: 0^1; log scale: 0; log turn: 0; polar scale: -1/0; polar turn: 0 | power: (0^(1/2))^2 → 0^(4/4) |
+| (0^(1/2))^(2/1) | 0^(2/2) | ratio: 0^1; direction: 0^1; log scale: 0; log turn: 0; polar scale: -1/0; polar turn: 0 | power: (0^(1/2))^(2/1) → 0^(2/2) |
+| (0^(1/2))^3 | 0^(12/8) | ratio: 0^(3/2); direction: 0^(3/2); log scale: 0; log turn: 0; polar scale: -1/0; polar turn: 0 | power: (0^(1/2))^3 → 0^(12/8) |
+| (2·0^(1/2))^2 | 4·0^(4/4) | ratio: 4·0^1; direction: 4·0^1; log scale: ln\|16\|; log turn: 0; polar scale: -1/0; polar turn: 0 | power: (2·0^(1/2))^2 → 4·0^(4/4) |
+| (0^(1/2))^0 | 0^(0/1) | ratio: 1; direction: 1; log scale: 0; log turn: 0; polar scale: 0/1; polar turn: 0; under ⊗: 0/1; under ⊚: 0/1; under +: 0/1; under *: 1/1 | power: (0^(1/2))^0 → 0^(0/1) |
+| (0^(1/2))^(-1/1) | 0^(-1/2) | ratio: 0^(-1/2); direction: 0^(-1/2); log scale: 0; log turn: 0; polar scale: 1/0; polar turn: 0 | power: (0^(1/2))^(-1/1) → 0^(-1/2) |
+| (0^(1/2))^(1/2 + 1) | 0^(3/4) | ratio: 0^(3/4); direction: 0^(3/4); log scale: 0; log turn: 0; polar scale: -1/0; polar turn: 0 | add: (0^(1/2))^(1/2 + 1) → (0^(1/2))^(3/2); power: (0^(1/2))^(3/2) → 0^(3/4) |
+| (0^ω)^(1/2) | 0^(1/0) | direction: -1; log scale: 0; log turn: 0 | power: (0^ω)^(1/2) → (0^(1/0))^(1/2); power: (0^(1/0))^(1/2) → 0^(1/0) |
 
 ## integer
 
@@ -118,16 +118,16 @@ A decimal exponent makes an order where its two sides are whole.
 
 | input | answer | forms | projections |
 |---|---|---|---|
-| 0^(1/2) | 0^(1/2) | as written: 0^(1/2); coefficient: 1; order: 1/2 | ratio: 0^(1/2); direction: 0^(1/2) |
-| 0^(2.0/4) | 0^(2/4) | | ratio: 0^(1/2); direction: 0^(1/2) |
-| 0.5·0^(1/2) | 0.5·0^(1/2) | as written: 0.5·0^(1/2); coefficient: 0.5; order: 1/2 | ratio: 0.5·0^(1/2); direction: 0.5·0^(1/2) |
+| 0^(1/2) | 0^(1/2) | as written: 0^(1/2); coefficient: 1; order: 1/2 | ratio: 0^(1/2); direction: 0^(1/2); log scale: 0; log turn: 0; polar scale: -1/0; polar turn: 0 |
+| 0^(2.0/4) | 0^(2/4) | | ratio: 0^(1/2); direction: 0^(1/2); log scale: 0; log turn: 0; polar scale: -1/0; polar turn: 0 |
+| 0.5·0^(1/2) | 0.5·0^(1/2) | as written: 0.5·0^(1/2); coefficient: 0.5; order: 1/2 | ratio: 0.5·0^(1/2); direction: 0.5·0^(1/2); log scale: ln\|0.25\|; log turn: 0; polar scale: -1/0; polar turn: 0 |
 | 0^(0.5/1) | 0^(0.5/1) | as written: 0^(0.5/1) | — |
 
 ## ieee64
 
 | input | answer | forms | projections |
 |---|---|---|---|
-| 0^(1/2) | 0^(1/2) | as written: 0^(1/2); coefficient: 1; order: 1/2 | ratio: 0^(1/2); direction: 0^(1/2) |
-| 2.5·0^(1/2) | 2.5·0^(1/2) | | ratio: 2.5·0^(1/2); direction: 2.5·0^(1/2) |
-| 0^(1/2)·0^(1/2) | 0^(4/4) | | ratio: 0^1; direction: 0^1 |
+| 0^(1/2) | 0^(1/2) | as written: 0^(1/2); coefficient: 1; order: 1/2 | ratio: 0^(1/2); direction: 0^(1/2); log scale: 0; log turn: 0; polar scale: -1/0; polar turn: 0 |
+| 2.5·0^(1/2) | 2.5·0^(1/2) | | ratio: 2.5·0^(1/2); direction: 2.5·0^(1/2); log scale: ln\|6.25\|; log turn: 0; polar scale: -1/0; polar turn: 0 |
+| 0^(1/2)·0^(1/2) | 0^(4/4) | | ratio: 0^1; direction: 0^1; log scale: 0; log turn: 0; polar scale: -1/0; polar turn: 0 |
 | 0^(0.5/1) | 0^(0.5/1) | | — |

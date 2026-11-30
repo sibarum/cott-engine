@@ -84,7 +84,8 @@ final class ZeroLogs {
                 throw new Unevaluated();
         Value<N> p = y.of().coefficient(), q = x.of().coefficient();
         if (p instanceof Value.Num<N>(N n) && l.exact(n).compareTo(java.math.BigDecimal.ONE) == 0) throw new Unevaluated();
-        return Logs.logBase(q, Logs.of(p, cx), cx);
+        Value.Log<N> ratio = Logs.logBase(q, Logs.of(p, cx), cx);
+        return new Value.Log<>(ratio.scale(), ratio.turn(), true);
     }
 
     /** {@code −1}, {@code 0} or {@code 1} for a real coefficient; {@code −1} for anything with no sign to keep. */

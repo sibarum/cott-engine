@@ -40,10 +40,10 @@ Pairs to a power, each side raised.
 | (2/3)^3 | 8/27 | | | power: (2/3)^3 → 8/27 |
 | (1/(-2))^3 | 1/(-8) | ray: 1/(-8); ratio: -1/8; coefficient: -1; D: -9; offset: 1 | | power: (1/(-2))^3 → 1/(-8) |
 | 1/2^2 | 1/4 | | | power: 1/2^2 → 1/4 |
-| (1/0)^2 | 1/0 | ray: 1/0; ratio: ω; coefficient: 1; D: -1; offset: 1 | — | power: (1/0)^2 → 1/0 |
+| (1/0)^2 | 1/0 | ray: 1/0; ratio: ω; germ: 1/1·0^(-1/1); coefficient: 1; D: -1; offset: 1 | — | power: (1/0)^2 → 1/0 |
 | ω^2 | 1/0 | | — | power: ω^2 → 1/0 |
-| (2/0)^2 | 4/0 | ray: 1/0; ratio: ω; coefficient: 4; D: -4; offset: 4 | — | power: (2/0)^2 → 4/0 |
-| (0/0)^2 | 0/0 | ray: 0/0; ratio: 0ω; D: 0; offset: 0 | — | power: (0/0)^2 → 0/0 |
+| (2/0)^2 | 4/0 | ray: 1/0; ratio: ω; germ: 4/1·0^(-1/1); coefficient: 4; D: -4; offset: 4 | — | power: (2/0)^2 → 4/0 |
+| (0/0)^2 | 0/0 | ray: 0/0; ratio: 0ω; germ: 1/1·0^(0/1); D: 0; offset: 0 | — | power: (0/0)^2 → 0/0 |
 | (1/2 + 1/2)^2 | 16/16 | | | add: (1/2 + 1/2)^2 → (4/4)^2; power: (4/4)^2 → 16/16 |
 
 ## integer

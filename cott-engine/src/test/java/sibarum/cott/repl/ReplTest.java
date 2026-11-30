@@ -45,7 +45,7 @@ class ReplTest {
         String out = session("2/0\n");
         assertTrue(out.contains("= 2/0\n"), out);
         assertTrue(out.contains("    ray           1/0   (quotient)\n    ratio         ω   (quotient)\n"
-                + "    coefficient   2   (quotient)\n    D             -2   (quotient)\n    offset        2   (quotient)\n"), out);
+                + "    germ          2/1·0^(-1/1)   (quotient)\n    coefficient   2   (quotient)\n    D             -2   (quotient)\n    offset        2   (quotient)\n"), out);
     }
 
     @Test

@@ -57,6 +57,8 @@ public final class Analyzer {
                         projections.add(new Projection("ratio", ratio(ray, cx, level), Rung.QUOTIENT));
                     });
                     if (!(level instanceof GaussianLevel<?>)) {
+                        ZeroReadings.germ(pair, cx).ifPresent(g ->
+                                projections.add(new Projection("germ", g, Rung.QUOTIENT)));
                         coefficient(pair, level).ifPresent(k ->
                                 projections.add(new Projection("coefficient", cx.written(k), Rung.QUOTIENT)));
                         projections.add(new Projection("D", cx.written(level.sub(pair.q(), pair.p())), Rung.QUOTIENT));
@@ -64,26 +66,36 @@ public final class Analyzer {
                     }
                     (level instanceof GaussianLevel<?> g ? complexDecimal(pair, g) : decimal(pair, level)).ifPresent(approximations::add);
                 }
-                case Value.Log<N>(Value.Coordinate scale, Value.Coordinate turn) -> {
+                case Value.Log<N>(Value.Coordinate scale, Value.Coordinate turn, boolean zeroRatio) -> {
                     forms.add(new Form("scale", LogReadings.written(scale), Rung.EXACT));
                     forms.add(new Form("turn", LogReadings.written(turn), Rung.EXACT));
                     LogReadings.ratio(scale).ifPresent(r ->
                             projections.add(new Projection("scale ratio", LogReadings.written(r), Rung.QUOTIENT)));
                     LogReadings.ratio(turn).ifPresent(r ->
                             projections.add(new Projection("turn ratio", LogReadings.written(r), Rung.QUOTIENT)));
+                    if (zeroRatio)
+                        projections.add(new Projection("direction", LogReadings.zeroRatioTurn(scale), Rung.QUOTIENT));
                     LogReadings.decimal(scale, level.digits()).ifPresent(d -> approximations.add(new Approximation(
                             "scale", d.digits(), d.value(), 0, d.exact() ? Rung.EXACT : Rung.UP_TO_ERROR)));
                     LogReadings.decimal(turn, level.digits()).ifPresent(d -> approximations.add(new Approximation(
                             "turn", d.digits(), d.value(), 0, d.exact() ? Rung.EXACT : Rung.UP_TO_ERROR)));
                 }
                 case Value.ZeroLog<N> e -> forms.add(new Form("E", ZeroReadings.e(e, cx), Rung.EXACT));
-                case Value.ZeroSum<N> s -> ZeroReadings.standardPart(s, cx).ifPresent(st ->
-                        projections.add(new Projection("standard part", st, Rung.QUOTIENT)));
+                case Value.ZeroSum<N> s -> {
+                    ZeroReadings.standardPart(s, cx).ifPresent(st ->
+                            projections.add(new Projection("standard part", st, Rung.QUOTIENT)));
+                    ZeroReadings.products(s.terms(), cx).forEach(r ->
+                            projections.add(new Projection(r.name(), r.math(), Rung.QUOTIENT)));
+                }
                 case Value.ZeroOrder<N> z -> {
                     forms.add(new Form("coefficient", cx.written(z.coefficient()), Rung.EXACT));
                     forms.add(new Form("order", ZeroReadings.order(z), Rung.EXACT));
                     ZeroReadings.ratio(z, cx).ifPresent(r -> projections.add(new Projection("ratio", r, Rung.QUOTIENT)));
                     ZeroReadings.direction(z, cx).ifPresent(r -> projections.add(new Projection("direction", r, Rung.QUOTIENT)));
+                    ZeroReadings.point(z, cx).forEach(r ->
+                            projections.add(new Projection(r.name(), r.math(), Rung.QUOTIENT)));
+                    ZeroReadings.products(List.of(z), cx).forEach(r ->
+                            projections.add(new Projection(r.name(), r.math(), Rung.QUOTIENT)));
                 }
             }
         } else {

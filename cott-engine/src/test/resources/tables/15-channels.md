@@ -38,9 +38,9 @@ shifted by `1` read `2` and `7/3`. They do not commute: scaling after a shift is
 | 695/700 | 695/700 | ray: 139/140; ratio: 139/140; coefficient: 5; D: 5; offset: 695 |
 | 1/-2 | 1/(-2) | ray: 1/(-2); ratio: -1/2; coefficient: -1; D: -3; offset: 1 |
 | -2/-4 | -2/(-4) | ray: -1/(-2); ratio: 1/2; coefficient: -2; D: -2; offset: -2 |
-| -3/0 | -3/0 | ray: -1/0; ratio: ω; coefficient: -3; D: 3; offset: -3 |
-| 0/5 | 0/5 | ray: 0/1; ratio: 0; coefficient: 5; D: 5; offset: 0 |
-| 0/0 | 0/0 | ray: 0/0; ratio: 0ω; D: 0; offset: 0 |
+| -3/0 | -3/0 | ray: -1/0; ratio: ω; germ: -3/1·0^(-1/1); coefficient: -3; D: 3; offset: -3 |
+| 0/5 | 0/5 | ray: 0/1; ratio: 0; germ: 1/5·0^(1/1); coefficient: 5; D: 5; offset: 0 |
+| 0/0 | 0/0 | ray: 0/0; ratio: 0ω; germ: 1/1·0^(0/1); D: 0; offset: 0 |
 
 ## integer
 

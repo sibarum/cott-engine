@@ -400,6 +400,23 @@ What stage 15 settled (the hidden channels, cott-lean's `T/Channels.lean`; James
   than through `+` and `·`, so `scale(2, 3/1)` is `6/2` where `2·(3/1)` is `6/1`. A whole number is `n/1`; `k` and `t`
   are numbers, and anything else is left as written.
 
+What stage 16 settled (the rest of the zero files; James's answers of 2026-11-30):
+
+- What was left of `ZeroScale`, `ZeroPoint`, `ZeroOver`, `ZeroAlgebra`, `Residual` and `ResidualProjection` is
+  readings, all built as projections; no value changes. Complex coefficients and `0^Ω` already worked from stage 12.
+- A zero order with a number coefficient other than `0` reads **log** (`ZT.log`: `ln N(c)` and the turn, the order
+  kept whole) and **polar** (`ZT.polar`: the turn, and the scale ratio `ln N(c) : 1`, `−1 : 0` or `1 : 0` by the
+  order's sign; none where `b = 0`). Turns are in turns, not `Real.Angle`'s radians.
+- A zero order or sum with whole orders `(n, 1)` and real number coefficients reads **under ⊗, ⊚, + and \*** as a
+  traction pair (`toUnit`; `Z`'s zero to traction's `ω` in the `qtimes` rows, to traction's `0` under `*`). A sum's
+  image is its terms' added coordinatewise (uncited); the `+` and `*` rows follow the file's prose, with no Lean
+  definition. `+` and `*` give no image for a negative order.
+- `E(q, 0)/E(p, 0)` keeps a mark, `Value.Log.zeroRatio`, and reads its **direction** (`zeroRatio_arg`): the turn of
+  `ln q + i·ln p` plus half a turn, exact on the axes and diagonals. Any operation on it drops the mark.
+- A ratio pair with a `0` in it reads its **germ** (`ZeroOver.germ`), the `0` as `Z`'s zero: `0/2` is `1/2·0^(1/1)`,
+  `0/0` is `1/1·0^(0/1)`. James chose a projection only; stage 12's choice that no literal `0` is read as `1·0¹`
+  stands for values.
+
 ### Stages
 
 | stage | adds | done when |
@@ -420,7 +437,7 @@ What stage 15 settled (the hidden channels, cott-lean's `T/Channels.lean`; James
 | 13 ✓ | sums of zero orders, every order kept; the cancellation setting, erase or keep the residual | its table passes |
 | 14 ✓ | the logarithm in base 0, `E = log₀ Z`, and `B` | its table passes |
 | 15 ✓ | the hidden channels: the ratio's coefficient, `D` and its offset; `scale(k, x)` and `shift(t, x)` | its table passes |
-| 16+ | the rest of the zero files | one at a time, as before |
+| 16 ✓ | the rest of the zero files, as readings: `ZT`'s log and polar, the traction-product images, `B`'s direction, germ | its table passes |
 
 ---
 

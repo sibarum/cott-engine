@@ -62,7 +62,7 @@ public final class Logs {
     }
 
     /** {@code L} of a value: a number as the point {@code q + p·i}, a ratio pair {@code a/b} as {@code L(a) − L(b)}. */
-    static <N> Value.Log<N> of(Value<N> z, Context<N> cx) {
+    public static <N> Value.Log<N> of(Value<N> z, Context<N> cx) {
         return switch (z) {
             case Value.Num<N>(N n) -> point(n, cx);
             case Value.Pair<N>(N a, N b) -> plus(point(a, cx), neg(point(b, cx)));
