@@ -111,7 +111,7 @@ as two infinite scales do (`pairPlus_infinite`). A number or a ratio pair multip
 | log_2(8) + log_2(4) | log_2(8) + log_2(4) | as written: log_2(8) + log_2(4); scale: (ln\|16\|ln\|4\| + ln\|4\|ln\|64\|)/(ln\|4\|ln\|4\|); turn: 0/0 | scale ratio: 5; turn ratio: 0ω | scale: 5 |
 | log_2(8) - log_2(4) | log_2(8) - log_2(4) | as written: log_2(8) - log_2(4); scale: (-ln\|16\|ln\|4\| + ln\|4\|ln\|64\|)/(ln\|4\|ln\|4\|); turn: 0/0 | scale ratio: 1; turn ratio: 0ω | scale: 1 |
 | log(i) + log(i) | log(i) + log(i) | as written: log(i) + log(i); scale: 0/0; turn: 0.5/1 | scale ratio: 0ω; turn ratio: 1/2 | turn: 0.5 |
-| log(-1) + log(-1) | log(-1) + log(-1) | as written: log(-1) + log(-1); scale: 0/0; turn: 1/1 | scale ratio: 0ω; turn ratio: 1 | turn: 1 |
+| log(-1) + log(-1) | log(-1) + log(-1) | as written: log(-1) + log(-1); carry: 1; scale: 0/0; turn: 1/1 | scale ratio: 0ω; turn ratio: 1 | turn: 1 |
 | log(2) + log(3) | log(2) + log(3) | as written: log(2) + log(3); scale: 0/0; turn: 0/1 | scale ratio: 0ω; turn ratio: 0 | turn: 0 |
 | log(0) + log(ω) | log(0) + log(ω) | as written: log(0) + log(ω); scale: 0/0; turn: 0/1 | scale ratio: 0ω; turn ratio: 0 | turn: 0 |
 | -log_2(8) | -log_2(8) | as written: -log_2(8); scale: -ln\|64\|/ln\|4\|; turn: 0/0 | scale ratio: -3; turn ratio: 0ω | scale: -3 |

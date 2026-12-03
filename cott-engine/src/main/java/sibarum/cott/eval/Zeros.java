@@ -1,5 +1,6 @@
 package sibarum.cott.eval;
 
+import sibarum.cott.Lean;
 import sibarum.cott.number.LimitExceeded;
 import sibarum.cott.number.Level;
 import sibarum.cott.value.Value;
@@ -27,7 +28,7 @@ import java.util.Optional;
  *
  * <p>A sum keeps every order, since dropping one is a quotient: {@code 1 + 0^(1/2)} is a {@link Value.ZeroSum} of two
  * terms. Terms whose orders are the same pair add their coefficients, {@code 0^(1/2) + 0^(1/2) = 2·0^(1/2)}, with
- * fraction {@code +} on ratio coefficients ({@code Residual.add_of_ne}). Where they cancel exactly, {@link Cancellation}
+ * fraction {@code +} on ratio coefficients ({@code Residual.R.add_of_ne}). Where they cancel exactly, {@link Cancellation}
  * says what is left: {@code 0} as a coefficient, or the residual {@code 0·x}, the first term one order up
  * ({@code add_neg_self}, {@code cancel_eq}), which then joins the sum at its own order. A product and a whole power of
  * a sum distribute over its terms, as {@code ·} does over {@code +} on values ({@code value_mul_add}), and a sign
@@ -36,6 +37,7 @@ import java.util.Optional;
  * <p>Nothing else has a rule: a quotient, a coefficient other than {@code 1} to a pair power, and a zero order as an
  * exponent, a turn or a logarithm's argument are left as written ({@link Unevaluated}).
  */
+@Lean({"Residual.R.add_of_cancel", "Residual.R.add_of_ne", "value_mul_add"})
 final class Zeros {
 
     private Zeros() {}
@@ -252,7 +254,7 @@ final class Zeros {
 
     /**
      * An exact cancellation of two coefficients, {@code a·d + b·c = 0}, where both are well formed, no coordinate
-     * {@code 0} ({@code Residual.add_of_cancel}, {@code WF}): {@code 1 + (−1)}, {@code 1/2 + (−2/4)}; not {@code 0 + 0}
+     * {@code 0} ({@code Residual.R.add_of_cancel}, {@code WF}): {@code 1 + (−1)}, {@code 1/2 + (−2/4)}; not {@code 0 + 0}
      * and not {@code ω + (−ω)}.
      */
     private static <N> boolean exact(Value<N> c, Value<N> d, Level<N> l) {

@@ -1,5 +1,8 @@
 package sibarum.cott.eval;
 
+import sibarum.cott.Lean;
+import sibarum.cott.analysis.LogReadings;
+import sibarum.cott.notation.Expr;
 import sibarum.cott.number.GaussianLevel;
 import sibarum.cott.number.Level;
 import sibarum.cott.number.NumberType;
@@ -10,6 +13,7 @@ import sibarum.cott.value.Value;
 import sibarum.cott.value.Value.Coordinate;
 
 import java.math.BigDecimal;
+import java.math.BigInteger;
 
 /**
  * The logarithm, cott-lean's {@code L} as a pair of ratios ({@code CottLean/T/LogPair.lean}, {@code T/Bases.lean}),
@@ -32,6 +36,7 @@ import java.math.BigDecimal;
  * {@code 1/0}; and a multiple by a number or a ratio pair {@code k}, each coordinate times {@code k} by the ratio
  * pair's own {@code ×}. Two logarithms have no product in cott-lean, so {@code L × L} is refused.
  */
+@Lean({"Lr", "Lzero", "logBase", "rdiv", "Lmul", "pairPlus", "Lomega"})
 public final class Logs {
 
     private Logs() {}
@@ -189,5 +194,67 @@ public final class Logs {
         BigDecimal[] pq = parts(n, cx);
         if (pq[0].signum() != 0) throw new Unevaluated();
         return Rational.of(pq[1]);
+    }
+
+    // ---- what a quotient of the point forgets (T/Split.lean) ----
+
+    /**
+     * Beside {@code log_b(z)} for a whole point {@code z = q + p·i}: its size {@code k = gcd(p, q)} and the scale split,
+     * {@code ln N(p, q) = ln N(p₀, q₀) + ln k²}, the size moved to the scale and added (the base's unit divides both
+     * alike); and where the turn is written out, the ray's turn, which is the same turn. Only where both parts of the
+     * split say something: a size above {@code 1} and a ray that is not a unit.
+     */
+    @Lean({"T.Unquotiented.logScale_split", "T.Unquotiented.turn_split", "T.scale_size_ray"})
+    static <N> void split(Value<N> z, Context<N> cx) {
+        if (!(z instanceof Value.Num<N>(N n))) return;
+        BigInteger[] pq = whole(n, cx);
+        if (pq == null) return;
+        BigInteger k = pq[0].gcd(pq[1]);
+        if (k.compareTo(BigInteger.ONE) <= 0) return;
+        BigInteger p0 = pq[0].divide(k), q0 = pq[1].divide(k);
+        BigInteger n0 = p0.multiply(p0).add(q0.multiply(q0));
+        if (n0.equals(BigInteger.ONE)) return;
+        cx.beside("size", new Expr.Num(k));
+        LogTerm ray = LogTerm.atom(new Atom.Ln(new BigDecimal(n0)));
+        LogTerm size = LogTerm.atom(new Atom.Ln(new BigDecimal(k.multiply(k))));
+        cx.beside("scale split", new Expr.Add(LogReadings.written(ray), LogReadings.written(size)));
+        LogTerm turn = turn(new BigDecimal(p0), new BigDecimal(q0));
+        if (turn.terms().keySet().stream().anyMatch(m -> !m.atoms().isEmpty()))
+            cx.beside("ray turn", LogReadings.written(turn));
+    }
+
+    /**
+     * The carry of {@code log(x) + log(y)} for two whole points not {@code 0}: the whole turns {@code ⊗} drops to keep
+     * the product's turn in {@code (−1/2, 1/2]}, read off three half-planes in integers, so that
+     * {@code turn(x·y) = turn x + turn y − carry}. Empty for anything else.
+     */
+    @Lean({"T.carry", "T.upper", "T.turn_otimes_carry", "T.Unquotiented.L_pairOtimes_carry"})
+    static <N> java.util.Optional<BigInteger> carry(Value<N> x, Value<N> y, Context<N> cx) {
+        if (!(x instanceof Value.Num<N>(N a)) || !(y instanceof Value.Num<N>(N b))) return java.util.Optional.empty();
+        BigInteger[] u = whole(a, cx), v = whole(b, cx);
+        if (u == null || v == null) return java.util.Optional.empty();
+        if (u[0].signum() == 0 && u[1].signum() == 0 || v[0].signum() == 0 && v[1].signum() == 0)
+            return java.util.Optional.empty();
+        // (q + p·i)(q' + p'·i): p'' = q·p' + p·q', q'' = q·q' − p·p'
+        BigInteger[] w = {u[1].multiply(v[0]).add(u[0].multiply(v[1])), u[1].multiply(v[1]).subtract(u[0].multiply(v[0]))};
+        if (upper(u) && upper(v) && !upper(w)) return java.util.Optional.of(BigInteger.ONE);
+        if (u[0].signum() < 0 && v[0].signum() < 0 && upper(w)) return java.util.Optional.of(BigInteger.ONE.negate());
+        return java.util.Optional.of(BigInteger.ZERO);
+    }
+
+    /** The turn is in {@code (0, 1/2]}: the open upper half-plane, with the negative real axis. */
+    private static boolean upper(BigInteger[] pq) {
+        return pq[0].signum() > 0 || pq[0].signum() == 0 && pq[1].signum() < 0;
+    }
+
+    /** The point's {@code p} and {@code q} as whole numbers, or null; a double is never taken as one. */
+    private static <N> BigInteger[] whole(N n, Context<N> cx) {
+        if (cx.numberType() == NumberType.IEEE) return null;
+        BigDecimal[] pq = parts(n, cx);
+        try {
+            return new BigInteger[]{pq[0].toBigIntegerExact(), pq[1].toBigIntegerExact()};
+        } catch (ArithmeticException notWhole) {
+            return null;
+        }
     }
 }

@@ -1,5 +1,6 @@
 package sibarum.cott.eval;
 
+import sibarum.cott.Lean;
 import sibarum.cott.session.Mode;
 import sibarum.cott.session.Modeset;
 

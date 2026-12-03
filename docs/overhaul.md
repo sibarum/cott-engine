@@ -377,7 +377,7 @@ What stage 13 settled (sums of zero orders and the residual; James's answers of 
   (`add_neg_self`, `cancel_eq`, `WF`), which then joins the sum at its own order. Under `erase` it leaves a coefficient
   of `0`. Nothing changes in tables 01–12 but two stage 12 rows, which now sum.
 - A sum whose orders are all whole and not negative shows its standard part (`st`). James also asked whether
-  `0^(1/2)` is `0·e^(iπ/2)`; that is open, and not built.
+  `0^(1/2)` is `0·e^(iπ/2)`; settled in stage 17 as a quotient, with nothing built.
 
 What stage 14 settled (the logarithm in base 0; James's answers of 2026-11-30):
 
@@ -417,6 +417,31 @@ What stage 16 settled (the rest of the zero files; James's answers of 2026-11-30
   `0/0` is `1/1·0^(0/1)`. James chose a projection only; stage 12's choice that no literal `0` is read as `1·0¹`
   stands for values.
 
+What stage 17 settled (cott-lean's `T/Split.lean`; James's answers of 2026-12-03):
+
+- **Citations come back where convenient** (James: "Lean citations where convenient"), which settles open question 1.
+  `@Lean` names the cott-lean declarations a class or method follows, in full or by its last parts. `CitationTest`
+  checks each one against cott-lean's `declarations.txt` but does not require a citation anywhere. The tables are
+  still the reference for what the engine answers. The first run found two names that had drifted in the javadoc,
+  `Residual.add_of_cancel` and `Residual.add_of_ne`, which are `Residual.R.…`.
+- **`0^(1/2)` and `0·e^(iπ/2)`**: James confirmed it is a quotient. `0^(1/2)` squares to `0^(4/4)`, and reaches `0¹`
+  only through the ratio quotient (cott-lean's commit on `0^Ω`). The value stays `0^(1/2)`, so nothing is built for it.
+- **A quotient with its residual kept.** Each operation that forgets something keeps it beside the answer, as a
+  form, where that operation is the whole line (`Context.beside`). Inside a larger expression its answer is just an
+  operand.
+- `floor(x)`, `mod(a, b)`/`mod(a/b)` and `gcd(a, b)`/`gcd(a/b)` are evaluated. `mod` reads the pair `(a, b)`, not
+  its ratio: it is floored with `b`'s sign and carries the size (`OrderPair.mod`, `mod_split`). `floor` ignores the
+  size (`floorQuot_split`). Each keeps the other beside it (`a_eq_floorQuot_mod`), and both are left as written at
+  `b = 0`. `gcd` writes Euclid's walk as its steps and keeps the pair it ends at, `(±k, 0)` (`euclid_size`). Only
+  whole numbers walk. `ceil`, `round` and `lcm` have no rule in cott-lean and stay as written.
+- `log_b(z)` for a whole point with size `k > 1` and a ray that is not a unit keeps the size and the scale split
+  `ln N₀ + ln k²` beside it (`logScale_split`), and the ray's turn where the turn is written out (`turn_split`).
+- `log(x) + log(y)` in one base, for two whole points that are not `0`, keeps beside it the carry `⊗` drops
+  (`T.carry`, `turn_otimes_carry`), but only where the carry is not `0`.
+- **Stage 15's coefficient stays as it is.** cott-lean's size is `k = gcd > 0`, and the ratio forgets the sign as a
+  further residual. The coefficient is that size with the sign the ratio's own pair leaves, so the two agree and no
+  row changes.
+
 ### Stages
 
 | stage | adds | done when |
@@ -438,13 +463,13 @@ What stage 16 settled (the rest of the zero files; James's answers of 2026-11-30
 | 14 ✓ | the logarithm in base 0, `E = log₀ Z`, and `B` | its table passes |
 | 15 ✓ | the hidden channels: the ratio's coefficient, `D` and its offset; `scale(k, x)` and `shift(t, x)` | its table passes |
 | 16 ✓ | the rest of the zero files, as readings: `ZT`'s log and polar, the traction-product images, `B`'s direction, germ | its table passes |
+| 17 ✓ | a quotient with its residual kept: `floor`, `mod`, `gcd` as Euclid's walk, the size in `log_b`, the turn's carry; `@Lean` citations | its table passes |
 
 ---
 
 ## Open questions
 
-1. **Citations.** Do `@Lean` and `CitationTest` come back with each operation, or do the hand-checked tables take over
-   as the reference?
+1. ~~**Citations.**~~ Settled in stage 17: `@Lean` where convenient, checked by `CitationTest`; the tables stay the reference.
 2. ~~**`_0` and `_1`.**~~ Settled in stage 10: `_n = n/-1`.
 3. ~~**`ω` as input.**~~ Settled in stage 10: `ω` or `omega`.
 4. **When the front ends move.** After stage 3 is my suggestion; earlier means writing against an API that is still

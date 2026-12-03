@@ -4,7 +4,7 @@ import java.util.Set;
 
 /**
  * The functions the engine has built in. Each is a keyword: it is read as a call wherever it is written, and its name
- * cannot be defined. Only {@link #TURNS}, {@link #CHANNELS}, {@code sqrt}, {@code log} and {@code ln} are evaluated so far; the rest are
+ * cannot be defined. Only {@link #TURNS}, {@link #CHANNELS}, {@link #REMAINDERS}, {@code sqrt}, {@code log} and {@code ln} are evaluated so far; the rest are
  * read and refused, so that
  * what they mean is fixed before they are built, and {@code tan(x)} is never read as {@code t·a·n·(x)}.
  */
@@ -17,6 +17,9 @@ public final class Builtins {
 
     /** The maps of a pair's two hidden channels, {@code scale(k, x)} and {@code shift(t, x)}, evaluated by {@link Channels}. */
     public static final Set<String> CHANNELS = Set.of("scale", "shift");
+
+    /** The remainder, its floor and Euclid's walk, evaluated by {@link Remainders}. */
+    public static final Set<String> REMAINDERS = Set.of("floor", "mod", "gcd");
 
     /**
      * {@code log_b(z)}, read as a call of this name with the base and then the argument. The name is the parser's: it

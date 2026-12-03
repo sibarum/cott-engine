@@ -1,5 +1,6 @@
 package sibarum.cott.eval;
 
+import sibarum.cott.Lean;
 import sibarum.cott.number.Level;
 import sibarum.cott.value.Value;
 
@@ -16,6 +17,7 @@ import sibarum.cott.value.Value;
  * where {@code 2·(3/1)} is {@code 6/1}. A whole number {@code n} is the pair {@code n/1}, and the answer is always a
  * pair. {@code k} and {@code t} are numbers; anything else is left as written.
  */
+@Lean({"scaleBy", "shiftBy", "Q_scaleBy", "D_shiftBy"})
 final class Channels {
 
     private Channels() {}

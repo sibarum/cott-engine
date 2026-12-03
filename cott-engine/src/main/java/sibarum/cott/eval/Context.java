@@ -59,6 +59,34 @@ public final class Context<N> {
         return List.copyOf(steps);
     }
 
+    /** What the whole line's operation keeps beside its answer: what a quotient forgot, written down. */
+    private final List<Beside> beside = new ArrayList<>();
+
+    /** One thing kept beside the answer, {@code name} and its {@code math}. */
+    public record Beside(String name, Expr math) {}
+
+    /**
+     * Keeps {@code math} beside the answer, where the operation being applied is the whole line; inside a larger
+     * expression its answer is an operand, and nothing is kept.
+     */
+    void beside(String name, Expr math) {
+        if (path.isEmpty()) beside.add(new Beside(name, math));
+    }
+
+    /** How many operands down the evaluator is: 0 at the whole line. */
+    int depth() {
+        return path.size();
+    }
+
+    /** Whether the evaluator is at the whole line, not inside one of its operands. */
+    boolean atRoot() {
+        return path.isEmpty();
+    }
+
+    public List<Beside> besides() {
+        return List.copyOf(beside);
+    }
+
     void enter(int operand) {
         path.addLast(operand);
     }

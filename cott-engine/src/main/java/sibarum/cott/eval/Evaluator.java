@@ -27,6 +27,9 @@ public final class Evaluator<N> {
 
     private final Context<N> cx;
 
+    /** The arguments of the logarithms that are operands of the whole line, in order: for the carry of their sum. */
+    private final List<Value<N>> logArguments = new ArrayList<>();
+
     public Evaluator(Context<N> cx) {
         this.cx = cx;
     }
@@ -80,6 +83,7 @@ public final class Evaluator<N> {
                             + (c.name().equals("scale") ? "(k, x)" : "(t, x)"));
                 yield channel(c);
             }
+            case Expr.Call c when Builtins.REMAINDERS.contains(c.name()) -> remainder(c);
             case Expr.Call c when c.name().equals("sqrt") -> {
                 if (c.args().size() != 1) throw new Refusal("sqrt takes one argument");
                 yield sqrt(c);
@@ -160,13 +164,20 @@ public final class Evaluator<N> {
      */
     private Optional<Value<N>> log(Expr argument, int at, Value.Log<N> units) {
         Optional<Value<N>> z;
+        boolean whole = cx.atRoot();
+        boolean operandOfWhole = cx.depth() == 1;
         cx.enter(at);
         try {
             z = eval(argument);
         } finally {
             cx.leave();
         }
-        return z.flatMap(v -> attempt(() -> Logs.logBase(v, units, cx)));
+        Optional<Value<N>> out = z.flatMap(v -> attempt(() -> Logs.logBase(v, units, cx)));
+        if (out.isPresent()) {
+            if (whole) Logs.split(z.get(), cx);
+            if (operandOfWhole) logArguments.add(z.get());
+        }
+        return out;
     }
 
     /** {@code log_0(z)}, the argument at operand {@code at}: cott-lean's {@code E}, kept as written ({@link ZeroLogs}). */
@@ -204,6 +215,32 @@ public final class Evaluator<N> {
         });
     }
 
+    /** {@code floor}, {@code mod} or {@code gcd}: every argument, then {@link Remainders}. */
+    private Optional<Value<N>> remainder(Expr.Call c) {
+        List<Value<N>> args = new ArrayList<>();
+        boolean free = false;
+        for (int i = 0; i < c.args().size(); i++) {
+            Optional<Value<N>> a;
+            cx.enter(i);
+            try {
+                a = eval(c.args().get(i));
+            } finally {
+                cx.leave();
+            }
+            if (a.isEmpty()) free = true;
+            else args.add(a.get());
+        }
+        if (free) return Optional.empty();
+        return attempt(() -> switch (c.name()) {
+            case "gcd" -> Remainders.gcd(args, args.size() == 1, cx);
+            default -> {
+                Value<N> value = c.name().equals("floor") ? Remainders.floor(args, cx) : Remainders.mod(args, cx);
+                cx.rewrite(c.name(), value);
+                yield value;
+            }
+        });
+    }
+
     /**
      * {@code sqrt(a)} is {@code a^(1/2)}, the same operation written another way: {@code ^} applied to {@code a} and
      * the pair {@code 1/2}, so it is refused, or not, exactly as {@code a^(1/2)} is. It is kept as written.
@@ -236,7 +273,22 @@ public final class Evaluator<N> {
                 cx.leave();
             }
         }
-        return free || op.isEmpty() ? Optional.empty() : attempt(() -> op.get().apply(e, operands, cx));
+        if (free || op.isEmpty()) return Optional.empty();
+        boolean whole = cx.atRoot();
+        Optional<Value<N>> out = attempt(() -> op.get().apply(e, operands, cx));
+        if (out.isPresent() && whole && e instanceof Expr.Add(Expr l, Expr r) && sameBase(l, r) && logArguments.size() == 2)
+            Logs.carry(logArguments.get(0), logArguments.get(1), cx).filter(c -> c.signum() != 0)
+                    .ifPresent(c -> cx.beside("carry", c.signum() < 0 ? new Expr.Neg(new Expr.Num(c.negate())) : new Expr.Num(c)));
+        return out;
+    }
+
+    /** Two logarithms in one base: {@code log} and {@code ln} with each other, {@code log_b} with the same {@code b} written. */
+    private static boolean sameBase(Expr l, Expr r) {
+        if (!(l instanceof Expr.Call a) || !(r instanceof Expr.Call b)) return false;
+        boolean natural = (a.name().equals("log") || a.name().equals("ln")) && (b.name().equals("log") || b.name().equals("ln"));
+        boolean based = a.name().equals(Builtins.LOG_BASE) && b.name().equals(Builtins.LOG_BASE)
+                && Printer.print(a.args().getFirst()).equals(Printer.print(b.args().getFirst()));
+        return natural || based;
     }
 
     /**

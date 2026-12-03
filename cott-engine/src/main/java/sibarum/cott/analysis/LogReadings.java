@@ -1,5 +1,6 @@
 package sibarum.cott.analysis;
 
+import sibarum.cott.Lean;
 import sibarum.cott.notation.Expr;
 import sibarum.cott.value.LogTerm;
 import sibarum.cott.value.LogTerm.Atom;
@@ -30,7 +31,8 @@ import java.util.Set;
  *   <li><b>decimal</b>, from the ratio where it is exact, and otherwise in doubles: none over {@code 0}.</li>
  * </ul>
  */
-final class LogReadings {
+@Lean({"zeroRatio_arg"})
+public final class LogReadings {
 
     private LogReadings() {}
 
@@ -126,7 +128,7 @@ final class LogReadings {
     }
 
     /** A sum of monomials, each its coefficient and its atoms side by side: {@code 3ln|4| - ln|9|}. */
-    static Expr written(LogTerm t) {
+    public static Expr written(LogTerm t) {
         Expr out = null;
         for (Map.Entry<Monomial, Rational> term : t.terms().entrySet()) {
             Rational c = term.getValue();

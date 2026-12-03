@@ -38,7 +38,10 @@ as an unreduced pair: `0^(1/2)·0^(1/2)` is `0^(4/4)`, and `0^ω·0^ω` is `0^(0
 A sum of them keeps every order, `1 + 0^(1/2)`, and with the cancellation setting on `keep`, `1 − 1` is the residual `0^(1/1)`, the `1` kept one order up. `log_0(z)` is the logarithm in base `0`, `q − 0·ln c` for `c·0^q`. A zero order also shows cott-lean's other readings of it: its log and polar readings, and what it reads as in each of traction's products (`0^(2/1)` is `0/(-1)` under `⊗`). A quotient of two zero logarithms shows its direction, and a pair with a `0` in it shows its germ (`0/2` reads `1/2·0^(1/1)`).
 A quotient is an unreduced pair, `2/4`, shown with its name where it has one and its ray and ratio, and with each
 reading's hidden channel: the ratio's coefficient (`6/2` is `2` times `3/1`), and `D = q − p` with its offset `p`.
-`scale(k, x)` and `shift(t, x)` move a pair along those channels, `scale(2, 3/1)` is `6/2` and `shift(1, 6/2)` is `7/3`. Anything with no
+`scale(k, x)` and `shift(t, x)` move a pair along those channels, `scale(2, 3/1)` is `6/2` and `shift(1, 6/2)` is `7/3`. An operation that forgets something keeps it beside
+its answer: `floor(7/3)` is `2` with the remainder `1`, `mod(14, 6)` is `2` with the floor `2`, `gcd(2, 4)` walks
+Euclid's steps to `2/0`, `log(6 + 2i)` shows its size `2` and its scale split `ln|10| + ln|4|`, and
+`log(-1) + log(-1)` shows the whole turn its sum carries. Anything with no
 rule yet is left as written, not refused. Each stage's tests are Markdown tables in `cott-engine/src/test/resources/tables`, meant to be read.
 
 ```
@@ -52,7 +55,9 @@ rule yet is left as written, not refused. Each stage's tests are Markdown tables
 ! a negative exponent is not in the engine yet
 ```
 
-`mvn -q compile exec:exec` from the repository's root runs the prompt, and `mvn test` runs the tests.
+`mvn -q compile exec:exec` from the repository's root runs the prompt, and `mvn test` runs the tests. Where the code
+cites cott-lean with `@Lean`, `CitationTest` checks each name against cott-lean's `declarations.txt`, so cott-lean
+must be checked out beside this repository.
 
 ## History
 

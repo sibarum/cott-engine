@@ -1,5 +1,6 @@
 package sibarum.cott.eval;
 
+import sibarum.cott.Lean;
 import sibarum.cott.number.Level;
 import sibarum.cott.value.Value;
 import sibarum.cott.value.Value.ZeroLog;
@@ -24,6 +25,7 @@ import java.math.BigInteger;
  * real number or ratio pair, positive or {@code 0}; a negative or complex one has no rule that keeps its sign, and is
  * left as written, as is anything else: a sum of zero orders, {@code E − E}, {@code E·E}, a sign.
  */
+@Lean({"E_add", "E_add_zero", "E_nsmul", "E_add_C", "E_eq_B_mul", "logZero_zero"})
 final class ZeroLogs {
 
     private ZeroLogs() {}

@@ -1,5 +1,6 @@
 package sibarum.cott.analysis;
 
+import sibarum.cott.Lean;
 import sibarum.cott.eval.Context;
 import sibarum.cott.notation.Expr;
 import sibarum.cott.number.Level;
@@ -25,6 +26,7 @@ import java.util.Optional;
  *       the coefficient takes {@code −sign a}: {@code 0^ω} reads {@code -1}. None for {@code 0^Ω}.</li>
  * </ul>
  */
+@Lean({"germ_zero_zero", "polar_forgets", "L_forgets_order", "gauss_two", "split_two", "gauss_zero", "toUnit", "log_mul"})
 final class ZeroReadings {
 
     private ZeroReadings() {}

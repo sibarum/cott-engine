@@ -109,7 +109,7 @@ Built-in names: read as calls, left as written where they are not evaluated, and
 | atan2(1, 2) | atan2(1, 2) |
 | sinh(0) | sinh(0) |
 | arctan(1) | arctan(1) |
-| floor(5/2) | floor(5/2) |
+| ceil(5/2) | ceil(5/2) |
 | tan | refused: function 'tan' needs its arguments |
 | tan = 2 | refused: 'tan' is built in |
 | floor(x) = x | refused: 'floor' is built in |

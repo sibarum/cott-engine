@@ -43,6 +43,8 @@ public final class Analyzer {
         Context<N> cx = new Context<>(type, level, input, definitions);
         Optional<Value<N>> value = new Evaluator<>(cx).eval(input);
         List<Form> forms = new ArrayList<>(List.of(new Form("as written", cx.current(), Rung.EXACT)));
+        // what the line's operation forgot, kept beside its answer
+        cx.besides().forEach(b -> forms.add(new Form(b.name(), b.math(), Rung.EXACT)));
         List<Projection> projections = new ArrayList<>();
         List<Approximation> approximations = new ArrayList<>();
         Optional<Graph> graph = Optional.empty();
