@@ -94,6 +94,40 @@
 
     <!-- Where the console needs putting into UTF-8 for ω, the OS module that does it. -->
     <profiles>
+        <!--
+          The prompt as one native executable, target/cott(.exe): mvn -Pnative -DskipTests package, from the repository
+          root, with GraalVM as JAVA_HOME (on Windows, with Visual Studio's C++ build tools installed). Nothing in the
+          engine reflects, and the console's OS module carries its own native-image configuration (its downcalls), so
+          the image needs no reachability metadata of its own.
+        -->
+        <profile>
+            <id>native</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.graalvm.buildtools</groupId>
+                        <artifactId>native-maven-plugin</artifactId>
+                        <version>0.10.6</version>
+                        <extensions>true</extensions>
+                        <executions>
+                            <execution>
+                                <id>build-native</id>
+                                <goals><goal>compile-no-fork</goal></goals>
+                                <phase>package</phase>
+                            </execution>
+                        </executions>
+                        <configuration>
+                            <imageName>cott</imageName>
+                            <mainClass>sibarum.cott.repl.Repl</mainClass>
+                            <buildArgs>
+                                <buildArg>-O2</buildArg>
+                                <buildArg>--no-fallback</buildArg>
+                            </buildArgs>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
         <profile>
             <id>platform-windows</id>
             <activation><os><family>windows</family></os></activation>

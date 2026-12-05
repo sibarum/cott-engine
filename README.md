@@ -59,6 +59,10 @@ rule yet is left as written, not refused. Each stage's tests are Markdown tables
 cites cott-lean with `@Lean`, `CitationTest` checks each name against cott-lean's `declarations.txt`, so cott-lean
 must be checked out beside this repository.
 
+`mvn -Pnative -DskipTests package` builds the prompt as one native executable, `cott-engine/target/cott.exe` on Windows
+(`cott` elsewhere), which starts at once and needs no Java to run. It needs GraalVM as `JAVA_HOME`, and on Windows
+Visual Studio's C++ build tools. Lines can be piped into it as into the prompt above.
+
 ## History
 
 The 0.1 engine, with its pair notation (`Q(1, 2)`, `C(p, q)`), is in this repository's history before the commit that
