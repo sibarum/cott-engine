@@ -152,6 +152,7 @@ public final class Analyzer {
             case Expr.Sub s -> { named(s.left(), out); named(s.right(), out); }
             case Expr.Mul m -> { named(m.left(), out); named(m.right(), out); }
             case Expr.Div d -> { named(d.left(), out); named(d.right(), out); }
+            case Expr.Mod d -> { named(d.left(), out); named(d.right(), out); }
             case Expr.Pow p -> { named(p.base(), out); named(p.exponent(), out); }
             default -> {}
         }
@@ -167,6 +168,7 @@ public final class Analyzer {
             case Expr.Sub s -> new Expr.Sub(toVariable(s.left(), c), toVariable(s.right(), c));
             case Expr.Mul m -> new Expr.Mul(toVariable(m.left(), c), toVariable(m.right(), c), m.implicit());
             case Expr.Div d -> new Expr.Div(toVariable(d.left(), c), toVariable(d.right(), c));
+            case Expr.Mod d -> new Expr.Mod(toVariable(d.left(), c), toVariable(d.right(), c));
             case Expr.Pow p -> new Expr.Pow(toVariable(p.base(), c), toVariable(p.exponent(), c));
             default -> e;
         };
@@ -308,6 +310,8 @@ public final class Analyzer {
             case Expr.Sub s -> mentionsI(s.left(), defs, seen) || mentionsI(s.right(), defs, seen);
             case Expr.Mul m -> mentionsI(m.left(), defs, seen) || mentionsI(m.right(), defs, seen);
             case Expr.Div d -> mentionsI(d.left(), defs, seen) || mentionsI(d.right(), defs, seen);
+            // e^t is a rotation, cos + i·sin
+            case Expr.Mod d -> mentionsI(d.left(), defs, seen) || mentionsI(d.right(), defs, seen);
             // e^t is a rotation, cos + i·sin
             case Expr.Pow p -> (p.base() instanceof Expr.Named n && n.name().equals("e"))
                     || mentionsI(p.base(), defs, seen) || mentionsI(p.exponent(), defs, seen);

@@ -50,7 +50,7 @@ public final class Parser {
     /** The named values, keywords wherever they are written: never split, never defined but by {@code e = b}. */
     static final Set<String> CONSTANTS = Set.of("omega", "pi", "e", "i");
 
-    enum Kind { NUMBER, DECIMAL, UNDER, SUBSCRIPT, WORD, NAME, OMEGA, PLUS, MINUS, TIMES, DIVIDE, CARET, LPAREN, RPAREN, COMMA, EQUALS, EQUATION, END }
+    enum Kind { NUMBER, DECIMAL, UNDER, SUBSCRIPT, WORD, NAME, OMEGA, PLUS, MINUS, TIMES, DIVIDE, PERCENT, CARET, LPAREN, RPAREN, COMMA, EQUALS, EQUATION, END }
 
     record Token(Kind kind, String text, int pos) {}
 
@@ -104,6 +104,7 @@ public final class Parser {
                     case '-', '−' -> Kind.MINUS;
                     case '*', '·', '×', '⋅' -> Kind.TIMES;
                     case '/', '÷' -> Kind.DIVIDE;
+                    case '%' -> Kind.PERCENT;
                     case '^' -> Kind.CARET;
                     case '(' -> Kind.LPAREN;
                     case ')' -> Kind.RPAREN;
@@ -322,6 +323,7 @@ public final class Parser {
             while (true) {
                 if (accept(Kind.TIMES)) left = new Expr.Mul(left, unary(), false);
                 else if (accept(Kind.DIVIDE)) left = new Expr.Div(left, unary());
+                else if (accept(Kind.PERCENT)) left = new Expr.Mod(left, unary());
                 else if (startsPrimary()) {
                     // 2 3 is not a product in common notation, though 2(3) and (2)3 are
                     if (isNumber(peek()) && isNumber(ts.get(i - 1)))

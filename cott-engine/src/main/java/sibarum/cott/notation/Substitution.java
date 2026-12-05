@@ -31,6 +31,7 @@ public final class Substitution {
             case Expr.Sub s -> new Expr.Sub(bind(s.left(), actual), bind(s.right(), actual));
             case Expr.Mul m -> new Expr.Mul(bind(m.left(), actual), bind(m.right(), actual), m.implicit());
             case Expr.Div d -> new Expr.Div(bind(d.left(), actual), bind(d.right(), actual));
+            case Expr.Mod d -> new Expr.Mod(bind(d.left(), actual), bind(d.right(), actual));
             case Expr.Pow p -> new Expr.Pow(bind(p.base(), actual), bind(p.exponent(), actual));
         };
     }
@@ -65,6 +66,10 @@ public final class Substitution {
                 collect(m.right(), out);
             }
             case Expr.Div d -> {
+                collect(d.left(), out);
+                collect(d.right(), out);
+            }
+            case Expr.Mod d -> {
                 collect(d.left(), out);
                 collect(d.right(), out);
             }

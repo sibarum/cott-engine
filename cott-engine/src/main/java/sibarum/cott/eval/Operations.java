@@ -15,7 +15,7 @@ public final class Operations {
     private Operations() {}
 
     /** Every operation built so far, each with its table in {@code src/test/resources/tables}. */
-    private static final Map<String, Operation> REGISTERED = Stream.<Operation>of(new Add(), new Subtract(), new Negate(), new Multiply(), new Divide(), new Power())
+    private static final Map<String, Operation> REGISTERED = Stream.<Operation>of(new Add(), new Subtract(), new Negate(), new Multiply(), new Divide(), new Modulo(), new Power())
             .collect(Collectors.toUnmodifiableMap(Operation::name, Function.identity()));
 
     public static Optional<Operation> get(String name) {
@@ -36,6 +36,7 @@ public final class Operations {
             case Expr.Neg n -> new Node("neg", List.of(n.operand()), "a sign −");
             case Expr.Mul m -> new Node("*", List.of(m.left(), m.right()), "×");
             case Expr.Div d -> new Node("/", List.of(d.left(), d.right()), "/");
+            case Expr.Mod m -> new Node("%", List.of(m.left(), m.right()), "%");
             case Expr.Pow p -> new Node("^", List.of(p.base(), p.exponent()), "^");
             case Expr.Call c -> new Node(c.name(), c.args(), c.name() + "(…)");
             case Expr.Num n -> null;

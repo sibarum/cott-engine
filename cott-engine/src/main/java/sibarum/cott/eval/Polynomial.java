@@ -89,6 +89,8 @@ public final class Polynomial<N> {
                 yield n.map(x -> poly(constant(new Value.Pair<>(x, l.neg(l.one())), l))).orElse(null);
             }
             case Expr.Var x -> x.name().equals(v) ? poly(new Polynomial<>(l, Map.of(1, new Value.Num<>(l.one())))) : null;
+            // a remainder is not a polynomial
+            case Expr.Mod m -> null;
             case Expr.Neg n -> {
                 Collected<N> c = collect(n.operand(), v, l);
                 yield c == null ? null : new Collected<>(c.top.map(k -> neg(k, l)), c.bottom);

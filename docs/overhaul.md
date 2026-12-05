@@ -442,6 +442,14 @@ What stage 17 settled (cott-lean's `T/Split.lean`; James's answers of 2026-12-03
   further residual. The coefficient is that size with the sign the ratio's own pair leaves, so the two agree and no
   row changes.
 
+Two spellings, after stage 17 (James asked for them on 2026-12-04, as an experiment):
+
+- **`a % b`** is the remainder, a new `Expr.Mod`, written as `×` and `/` are: at their precedence, from the left. It
+  is the same operation as the call `mod(a, b)`, which stays as another spelling, and its step is `remainder`. A pair
+  operand (`7/2 % 3`) has no rule and is left as written, and a remainder is not a polynomial.
+- **`log(b, z)`** is `log_b(z)`: the base first, then the argument, at the same operands, kept as written. `ln` takes
+  no base. For the carry, `log(b, z)` and `log_b(z)` with one `b` written are in one base.
+
 ### Stages
 
 | stage | adds | done when |

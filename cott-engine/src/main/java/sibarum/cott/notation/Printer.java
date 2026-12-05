@@ -32,6 +32,7 @@ public final class Printer {
             case Expr.Add a -> wrap(a.left(), SUM) + " + " + wrap(a.right(), PRODUCT);
             case Expr.Sub s -> wrap(s.left(), SUM) + " - " + wrap(s.right(), PRODUCT);
             case Expr.Div d -> wrap(d.left(), PRODUCT) + "/" + factor(d.right());
+            case Expr.Mod m -> wrap(m.left(), PRODUCT) + " % " + factor(m.right());
             case Expr.Mul m -> {
                 String left = wrap(m.left(), PRODUCT);
                 String right = factor(m.right());
@@ -74,6 +75,7 @@ public final class Printer {
             case Expr.Sub s -> SUM;
             case Expr.Mul m -> PRODUCT;
             case Expr.Div d -> PRODUCT;
+            case Expr.Mod m -> PRODUCT;
             case Expr.Neg n -> SIGN;
             case Expr.Pow p -> POWER;
             case Expr.Num n -> ATOM;

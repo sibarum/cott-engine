@@ -132,10 +132,27 @@ What is not in the engine yet, or not a logarithm.
 | log(2)^2 | log(2)^2 |
 | cos(log(2)) | cos(log(2)) |
 | log(log(2)) | log(log(2)) |
-| log(1, 2) | refused: a base is written log_b(z) |
+| log(1, 2, 3) | refused: log takes one argument, or a base and an argument |
+| ln(2, 8) | refused: ln takes one argument |
 | log_2(8, 3) | refused: log_b takes one argument |
 | e = e; log(2) | log(2) |
 | log = 3 | refused: built in |
+
+## integer
+
+`log(b, z)` is `log_b(z)` written another way, the base first: the same operation, kept as it was written. `ln` takes
+no base.
+
+| input | answer | forms | projections | steps |
+|---|---|---|---|---|
+| log(2, 8) | log(2, 8) | as written: log(2, 8); scale: ln\|64\|/ln\|4\|; turn: 0/0 | scale ratio: 3; turn ratio: 0ω | — |
+| log(4, 8) | log(4, 8) | as written: log(4, 8); scale: ln\|64\|/ln\|16\|; turn: 0/0 | scale ratio: 3/2; turn ratio: 0ω | — |
+| log(1 + 1, 8) | log(2, 8) | | scale ratio: 3; turn ratio: 0ω | add: log(1 + 1, 8) → log(2, 8) |
+| log(i, -1) | log(i, -1) | | scale ratio: 0ω; turn ratio: 2 | |
+| log(1, 2) | log(1, 2) | | | |
+| log(2, 8) + log_2(4) | log(2, 8) + log_2(4) | | scale ratio: 5; turn ratio: 0ω | |
+| log(2, -1) + log_2(-1) | log(2, -1) + log_2(-1) | as written: log(2, -1) + log_2(-1); carry: 1; scale: 0/(ln\|4\|ln\|4\|); turn: 0/0 | | |
+| log(0, 4) | log(0, 4) | | | |
 
 ## integer
 

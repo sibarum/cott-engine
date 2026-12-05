@@ -215,6 +215,9 @@ public final class Context<N> {
             case Expr.Div d -> i == 0
                     ? new Expr.Div(replace(d.left(), path, depth + 1, with), d.right())
                     : new Expr.Div(d.left(), replace(d.right(), path, depth + 1, with));
+            case Expr.Mod d -> i == 0
+                    ? new Expr.Mod(replace(d.left(), path, depth + 1, with), d.right())
+                    : new Expr.Mod(d.left(), replace(d.right(), path, depth + 1, with));
             case Expr.Pow p -> i == 0
                     ? new Expr.Pow(replace(p.base(), path, depth + 1, with), p.exponent())
                     : new Expr.Pow(p.base(), replace(p.exponent(), path, depth + 1, with));

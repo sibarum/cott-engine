@@ -188,6 +188,7 @@ public final class Session {
             case Expr.Sub s -> { calls(s.left(), out); calls(s.right(), out); }
             case Expr.Mul m -> { calls(m.left(), out); calls(m.right(), out); }
             case Expr.Div d -> { calls(d.left(), out); calls(d.right(), out); }
+            case Expr.Mod d -> { calls(d.left(), out); calls(d.right(), out); }
             case Expr.Pow p -> { calls(p.base(), out); calls(p.exponent(), out); }
             default -> {}
         }

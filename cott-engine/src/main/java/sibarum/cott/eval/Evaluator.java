@@ -88,9 +88,13 @@ public final class Evaluator<N> {
                 if (c.args().size() != 1) throw new Refusal("sqrt takes one argument");
                 yield sqrt(c);
             }
+            // log(b, z) is log_b(z), written another way: the base first, then the argument, at the same operands
+            case Expr.Call c when c.name().equals("log") && c.args().size() == 2 -> eval(new Expr.Call(Builtins.LOG_BASE, c.args()));
             case Expr.Call c when c.name().equals("log") || c.name().equals("ln") -> {
                 if (c.args().size() != 1)
-                    throw new Refusal(c.name() + " takes one argument; a base is written log_b(z)");
+                    throw new Refusal(c.name().equals("log")
+                            ? "log takes one argument, or a base and an argument: log(z), log(b, z) or log_b(z)"
+                            : "ln takes one argument; a base is written log(b, z) or log_b(z)");
                 if (cx.base() == Base.ZERO) yield zeroLog(c.args().getFirst(), 0);
                 Optional<Value.Log<N>> units = attempt(() -> Logs.units(cx.base(), cx));
                 yield units.isEmpty() ? arguments(c) : log(c.args().getFirst(), 0, units.get());
@@ -282,13 +286,18 @@ public final class Evaluator<N> {
         return out;
     }
 
-    /** Two logarithms in one base: {@code log} and {@code ln} with each other, {@code log_b} with the same {@code b} written. */
+    /** Two logarithms in one base: {@code log} and {@code ln} with each other, {@code log_b} with the same {@code b} written, {@code log(b, z)} with {@code log_b}. */
     private static boolean sameBase(Expr l, Expr r) {
-        if (!(l instanceof Expr.Call a) || !(r instanceof Expr.Call b)) return false;
-        boolean natural = (a.name().equals("log") || a.name().equals("ln")) && (b.name().equals("log") || b.name().equals("ln"));
-        boolean based = a.name().equals(Builtins.LOG_BASE) && b.name().equals(Builtins.LOG_BASE)
-                && Printer.print(a.args().getFirst()).equals(Printer.print(b.args().getFirst()));
-        return natural || based;
+        return base(l).isPresent() && base(l).equals(base(r));
+    }
+
+    /** A logarithm's base as written, {@code ""} for {@code log(z)} and {@code ln(z)}; empty for anything else. */
+    private static Optional<String> base(Expr e) {
+        if (!(e instanceof Expr.Call c)) return Optional.empty();
+        if ((c.name().equals("log") || c.name().equals("ln")) && c.args().size() == 1) return Optional.of("");
+        if ((c.name().equals("log") || c.name().equals(Builtins.LOG_BASE)) && c.args().size() == 2)
+            return Optional.of(Printer.print(c.args().getFirst()));
+        return Optional.empty();
     }
 
     /**

@@ -45,6 +45,9 @@ public sealed interface Expr {
 
     record Div(Expr left, Expr right) implements Expr {}
 
+    /** {@code a % b}: the remainder of the pair {@code (a, b)}, at the precedence of {@code ×} and {@code /}. */
+    record Mod(Expr left, Expr right) implements Expr {}
+
     record Pow(Expr base, Expr exponent) implements Expr {}
 
     /** An application of a defined function, {@code f(x, y)}. */
